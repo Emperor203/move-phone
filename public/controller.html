@@ -427,12 +427,17 @@
           scheduleReconnect();
           return;
         }
+        setStatus('ПОДКЛЮЧЕНИЕ P2P...', '');
         if (peer) { peer.destroy(); }
         peer = new Peer();
         peer.on('open', function () {
           peerConn = peer.connect('move-phone-' + pin, { reliable: true });
           peerConn.on('open', function () { onJoined(pin); });
           peerConn.on('data', handleMsg);
+          peerConn.on('error', function () {
+            connectedPin = null;
+            scheduleReconnect();
+          });
           peerConn.on('close', function () {
             connectedPin = null;
             scheduleReconnect();
@@ -447,8 +452,15 @@
       function connect(pin) {
         targetPin = pin;
         if (ws) { ws.close(); }
+
+        if (location.hostname.endsWith('.vercel.app')) {
+          connectPeer(pin);
+          return;
+        }
+
         const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
         let triedPeer = false;
+        let wsOpened = false;
 
         try {
           ws = new WebSocket(proto + '//' + location.host);
@@ -458,17 +470,29 @@
           return;
         }
 
+        const wsTimeout = setTimeout(function () {
+          if (!wsOpened && !connectedPin && !triedPeer) {
+            triedPeer = true;
+            try { ws.close(); } catch (e) {}
+            connectPeer(pin);
+          }
+        }, 1200);
+
         ws.addEventListener('open', function () {
+          wsOpened = true;
+          clearTimeout(wsTimeout);
           ws.send(JSON.stringify({ type: 'join_controller', pin: pin }));
         });
         ws.addEventListener('message', function (e) { handleMsg(e.data); });
         ws.addEventListener('error', function () {
+          clearTimeout(wsTimeout);
           if (!connectedPin && !triedPeer) {
             triedPeer = true;
             connectPeer(pin);
           }
         });
         ws.addEventListener('close', function () {
+          clearTimeout(wsTimeout);
           if (!connectedPin && !triedPeer) {
             triedPeer = true;
             connectPeer(pin);

@@ -128,6 +128,9 @@
         return;
       }
       try {
+        if (peer) {
+          peer.destroy();
+        }
         peer = new global.Peer('move-phone-' + pin);
         peer.on('connection', function (conn) {
           peerConn = conn;
@@ -146,8 +149,19 @@
             }
           });
         });
+        peer.on('error', function (err) {
+          if (err && err.type === 'unavailable-id') {
+            setTimeout(initPeer, 1200);
+          }
+        });
       } catch (err) {}
     }
+
+    global.addEventListener('beforeunload', function () {
+      if (peer) {
+        try { peer.destroy(); } catch (e) {}
+      }
+    });
 
     connectWs();
     initPeer();
@@ -174,6 +188,12 @@
         }
       },
       navigateTo: function (relativePath) {
+        if (peer) {
+          try { peer.destroy(); } catch (e) {}
+        }
+        if (ws) {
+          try { ws.close(); } catch (e) {}
+        }
         const sep = relativePath.indexOf('?') >= 0 ? '&' : '?';
         global.location.href = relativePath + sep + 'pin=' + encodeURIComponent(pin);
       }

@@ -391,6 +391,7 @@
           <span id="hudPin" class="pin-value">0000</span>
         </div>
         <button id="calibrateBtn" class="wii-btn" type="button">КАЛИБРОВКА (C)</button>
+        <button id="joystickBtn" class="wii-btn" type="button">СТАТЬ ДЖОЙСТИКОМ</button>
         <button id="menuBtn" class="wii-btn hidden" type="button">МЕНЮ (ESC)</button>
       </div>
     </div>
@@ -449,6 +450,8 @@
           <span class="mode-btn-desc">Разрубай вылетающие бамбуковые цилиндры и фрукты на две 3D-половинки.</span>
         </button>
       </div>
+
+      <button id="hubJoystickBtn" class="secondary-btn" type="button">ОТКРЫТЬ ЭТО УСТРОЙСТВО КАК ДЖОЙСТИК (ПУЛЬТ)</button>
     </div>
 
     <div id="resultView" class="wii-card hidden" style="max-width:480px;">
@@ -478,6 +481,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script>
     (function () {
       const canvas = document.getElementById('sceneCanvas');
@@ -485,6 +489,8 @@
       const statusText = document.getElementById('statusText');
       const hudPinEl = document.getElementById('hudPin');
       const overlayPinEl = document.getElementById('overlayPin');
+      const joystickBtn = document.getElementById('joystickBtn');
+      const hubJoystickBtn = document.getElementById('hubJoystickBtn');
       const calibrateBtn = document.getElementById('calibrateBtn');
       const menuBtn = document.getElementById('menuBtn');
       const scoreValueEl = document.getElementById('scoreValue');
@@ -898,6 +904,14 @@
 
       let ws = null;
       let reconnectTimer = null;
+      let peer = null;
+      let peerConn = null;
+
+      function goJoystick() {
+        window.location.href = 'controller.html';
+      }
+      joystickBtn.addEventListener('click', goJoystick);
+      hubJoystickBtn.addEventListener('click', goJoystick);
 
       function getWsUrl() {
         if (location.protocol === 'http:' || location.protocol === 'https:') {
@@ -911,7 +925,37 @@
         if (ws && ws.readyState === WebSocket.OPEN) {
           ws.send('{"type":"hit"}');
         }
+        if (peerConn && peerConn.open) {
+          peerConn.send('{"type":"hit"}');
+        }
       }
+
+      function initPeerHost() {
+        if (typeof Peer === 'undefined') {
+          return;
+        }
+        try {
+          peer = new Peer('move-phone-' + state.pin);
+          peer.on('connection', function (conn) {
+            peerConn = conn;
+            conn.on('open', function () {
+              state.controllerConnected = true;
+              state.lastSensorAt = performance.now();
+              conn.send(JSON.stringify({ type: 'joined', pin: state.pin }));
+            });
+            conn.on('data', function (data) {
+              handleMessage(typeof data === 'string' ? data : JSON.stringify(data));
+            });
+            conn.on('close', function () {
+              if (peerConn === conn) {
+                peerConn = null;
+                state.controllerConnected = false;
+              }
+            });
+          });
+        } catch (err) {}
+      }
+      initPeerHost();
 
       function clamp(val, min, max) {
         return val < min ? min : (val > max ? max : val);

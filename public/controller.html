@@ -37,8 +37,13 @@
       gap: 16px;
     }
 
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
     .tag {
-      align-self: flex-start;
       padding: 4px 12px;
       background-color: #2CA8E8;
       color: #FFFFFF;
@@ -47,6 +52,18 @@
       font-weight: 900;
       letter-spacing: 0.08em;
       text-transform: uppercase;
+    }
+
+    .back-btn {
+      padding: 6px 12px;
+      background-color: #FFFFFF;
+      border: 2px solid #2CA8E8;
+      border-radius: 999px;
+      color: #1B2430;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      cursor: pointer;
     }
 
     .title {
@@ -138,8 +155,11 @@
 </head>
 <body>
   <div class="card">
-    <span class="tag">WII ПУЛЬТ</span>
-    <h1 class="title">ПОДКЛЮЧЕНИЕ К НОУТБУКУ</h1>
+    <div class="top-row">
+      <span class="tag">WII ПУЛЬТ</span>
+      <button id="backBtn" class="back-btn" type="button">СТАТЬ ПРИСТАВКОЙ</button>
+    </div>
+    <h1 class="title">ПОДКЛЮЧЕНИЕ К ИГРЕ</h1>
 
     <div id="statusBox" class="status">ВВЕДИТЕ 4-ЗНАЧНЫЙ PIN С ЭКРАНА</div>
 
@@ -154,9 +174,11 @@
     </div>
   </div>
 
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script>
     (function () {
       const statusBox = document.getElementById('statusBox');
+      const backBtn = document.getElementById('backBtn');
       const connectView = document.getElementById('connectView');
       const padView = document.getElementById('padView');
       const pinInput = document.getElementById('pinInput');
@@ -165,6 +187,8 @@
       const swingBtn = document.getElementById('swingBtn');
 
       let ws = null;
+      let peer = null;
+      let peerConn = null;
       let connectedPin = null;
       let gamma = 0;
       let beta = 20;
@@ -172,14 +196,51 @@
       let actionHeld = false;
       let sensorsStarted = false;
 
+      backBtn.addEventListener('click', function () {
+        window.location.href = 'index.html';
+      });
+
       function setStatus(text, kind) {
         statusBox.textContent = text;
         statusBox.className = 'status' + (kind ? ' ' + kind : '');
       }
 
-      function getWsUrl() {
-        const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-        return proto + '//' + location.host;
+      function sendPayload(obj) {
+        const str = JSON.stringify(obj);
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(str);
+        }
+        if (peerConn && peerConn.open) {
+          peerConn.send(str);
+        }
+      }
+
+      function onConnected(pin) {
+        connectedPin = pin;
+        setStatus('ПОДКЛЮЧЕНО · PIN ' + connectedPin, 'ok');
+        connectView.classList.add('hidden');
+        padView.classList.remove('hidden');
+      }
+
+      function handleIncoming(raw) {
+        let msg;
+        try {
+          msg = typeof raw === 'string' ? JSON.parse(raw) : raw;
+        } catch {
+          return;
+        }
+        if (!msg || typeof msg !== 'object') {
+          return;
+        }
+        if (msg.type === 'joined') {
+          onConnected(msg.pin);
+        } else if (msg.type === 'hit') {
+          if (navigator.vibrate) {
+            navigator.vibrate(40);
+          }
+        } else if (msg.type === 'error') {
+          setStatus(msg.message || 'ОШИБКА ПОДКЛЮЧЕНИЯ', 'error');
+        }
       }
 
       function initSensors() {
@@ -209,14 +270,14 @@
         });
 
         setInterval(function () {
-          if (ws && ws.readyState === WebSocket.OPEN && connectedPin) {
-            ws.send(JSON.stringify({
+          if (connectedPin) {
+            sendPayload({
               type: 'sensor_frame',
               gamma: gamma,
               beta: beta,
               swing: swing,
               actionHeld: actionHeld
-            }));
+            });
           }
           swing = Math.max(0, swing * 0.45);
         }, 30);
@@ -236,39 +297,74 @@
         initSensors();
       }
 
+      function connectViaPeer(pin) {
+        if (typeof Peer === 'undefined') {
+          setStatus('СЕРВЕР НЕДОСТУПЕН', 'error');
+          return;
+        }
+        if (peer) {
+          peer.destroy();
+        }
+        peer = new Peer();
+        peer.on('open', function () {
+          peerConn = peer.connect('move-phone-' + pin, { reliable: false });
+          peerConn.on('open', function () {
+            onConnected(pin);
+          });
+          peerConn.on('data', function (data) {
+            handleIncoming(data);
+          });
+          peerConn.on('close', function () {
+            connectedPin = null;
+            connectView.classList.remove('hidden');
+            padView.classList.add('hidden');
+            setStatus('СОЕДИНЕНИЕ ЗАКРЫТО', 'error');
+          });
+        });
+        peer.on('error', function () {
+          setStatus('КОМНАТА С ТАКИМ PIN НЕ НАЙДЕНА', 'error');
+        });
+      }
+
       function connectWithPin(pin) {
         if (ws) {
           ws.close();
         }
-        ws = new WebSocket(getWsUrl());
+        const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+        let triedPeer = false;
+
+        try {
+          ws = new WebSocket(proto + '//' + location.host);
+        } catch (err) {
+          triedPeer = true;
+          connectViaPeer(pin);
+          return;
+        }
+
         ws.addEventListener('open', function () {
           ws.send(JSON.stringify({ type: 'join_controller', pin: pin }));
         });
         ws.addEventListener('message', function (e) {
-          let msg;
-          try {
-            msg = JSON.parse(e.data);
-          } catch {
-            return;
-          }
-          if (msg.type === 'joined') {
-            connectedPin = msg.pin;
-            setStatus('ПОДКЛЮЧЕНО · PIN ' + connectedPin, 'ok');
-            connectView.classList.add('hidden');
-            padView.classList.remove('hidden');
-          } else if (msg.type === 'hit') {
-            if (navigator.vibrate) {
-              navigator.vibrate(40);
-            }
-          } else if (msg.type === 'error') {
-            setStatus(msg.message || 'ОШИБКА ПОДКЛЮЧЕНИЯ', 'error');
+          handleIncoming(e.data);
+        });
+        ws.addEventListener('error', function () {
+          if (!connectedPin && !triedPeer) {
+            triedPeer = true;
+            connectViaPeer(pin);
           }
         });
         ws.addEventListener('close', function () {
-          connectedPin = null;
-          connectView.classList.remove('hidden');
-          padView.classList.add('hidden');
-          setStatus('СОЕДИНЕНИЕ ЗАКРЫТО', 'error');
+          if (!connectedPin && !triedPeer) {
+            triedPeer = true;
+            connectViaPeer(pin);
+            return;
+          }
+          if (connectedPin && !(peerConn && peerConn.open)) {
+            connectedPin = null;
+            connectView.classList.remove('hidden');
+            padView.classList.add('hidden');
+            setStatus('СОЕДИНЕНИЕ ЗАКРЫТО', 'error');
+          }
         });
       }
 
@@ -286,8 +382,8 @@
       actionBtn.addEventListener('pointerdown', function () {
         actionHeld = true;
         actionBtn.classList.add('active');
-        if (ws && ws.readyState === WebSocket.OPEN && connectedPin) {
-          ws.send(JSON.stringify({ type: 'action' }));
+        if (connectedPin) {
+          sendPayload({ type: 'action' });
         }
       });
 
@@ -298,8 +394,8 @@
 
       swingBtn.addEventListener('click', function () {
         swing = 24;
-        if (ws && ws.readyState === WebSocket.OPEN && connectedPin) {
-          ws.send(JSON.stringify({ type: 'swing', power: 24 }));
+        if (connectedPin) {
+          sendPayload({ type: 'swing', power: 24 });
         }
       });
     })();

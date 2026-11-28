@@ -3,188 +3,304 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ПУЛЬТ — WII MOTION</title>
+  <title>WII REMOTE — ПУЛЬТ</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
       width: 100%;
-      height: 100%;
-      background-color: #87CEEB;
-      color: #1B2430;
+      min-height: 100%;
+      background-color: #0F172A;
+      color: #F8FAFC;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       display: flex;
-      align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
     }
 
-    .card {
+    .remote {
       width: 100%;
-      max-width: 400px;
-      background-color: #FFFFFF;
-      border: 4px solid #2CA8E8;
-      border-radius: 24px;
-      padding: 24px;
+      max-width: 360px;
+      background-color: #1E293B;
+      border: 3px solid #334155;
+      border-radius: 28px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
 
-    .top-row {
+    .top-panel {
       display: flex;
-      justify-content: space-between;
+      flex-direction: column;
+      gap: 8px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #334155;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
       align-items: center;
     }
 
-    .tag {
-      padding: 4px 12px;
-      background-color: #2CA8E8;
-      color: #FFFFFF;
-      border-radius: 999px;
-      font-size: 11px;
+    .pin-input {
+      width: 96px;
+      padding: 10px 8px;
+      background-color: #0F172A;
+      border: 2px solid #475569;
+      border-radius: 12px;
+      color: #F8FAFC;
+      font-size: 20px;
       font-weight: 900;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      text-align: center;
+      letter-spacing: 0.14em;
+      outline: none;
     }
 
-    .back-btn {
-      padding: 6px 12px;
-      background-color: #FFFFFF;
-      border: 2px solid #2CA8E8;
-      border-radius: 999px;
-      color: #1B2430;
-      font-size: 11px;
+    .pin-input:focus {
+      border-color: #38BDF8;
+    }
+
+    .btn-flat {
+      flex: 1;
+      padding: 10px 10px;
+      background-color: #334155;
+      border: 2px solid #475569;
+      border-radius: 12px;
+      color: #F8FAFC;
+      font-size: 12px;
       font-weight: 800;
       text-transform: uppercase;
       cursor: pointer;
     }
 
-    .title {
-      font-size: 24px;
-      font-weight: 900;
+    .btn-flat.primary {
+      background-color: #0284C7;
+      border-color: #38BDF8;
     }
 
-    .pin-input {
-      width: 100%;
-      padding: 14px;
-      border: 3px solid #CBE7F9;
-      border-radius: 14px;
-      font-size: 28px;
-      font-weight: 900;
+    .btn-flat.active-btn,
+    .btn-flat:active {
+      background-color: #38BDF8;
+      color: #0F172A;
+    }
+
+    .status-line {
+      padding: 7px 10px;
+      background-color: #0F172A;
+      border: 2px solid #334155;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 800;
       text-align: center;
-      letter-spacing: 0.25em;
-      color: #1B2430;
-      background-color: #F4FAFF;
-      outline: none;
+      color: #94A3B8;
     }
 
-    .pin-input:focus {
-      border-color: #2CA8E8;
+    .status-line.ok {
+      border-color: #10B981;
+      color: #34D399;
     }
 
-    .btn {
-      width: 100%;
-      padding: 16px;
-      border-radius: 999px;
-      border: 3px solid #2CA8E8;
-      background-color: #2CA8E8;
-      color: #FFFFFF;
-      font-size: 15px;
+    .status-line.err {
+      border-color: #F43F5E;
+      color: #FB7185;
+    }
+
+    .dpad-wrap {
+      display: flex;
+      justify-content: center;
+      padding: 4px 0;
+    }
+
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 52px);
+      grid-template-rows: repeat(3, 52px);
+      gap: 4px;
+    }
+
+    .dpad-btn {
+      background-color: #334155;
+      border: 2px solid #475569;
+      border-radius: 10px;
+      color: #F8FAFC;
+      font-size: 16px;
       font-weight: 900;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
+      touch-action: none;
       cursor: pointer;
     }
 
-    .btn.secondary {
-      background-color: #FFFFFF;
-      color: #1B2430;
+    .dpad-btn:active,
+    .dpad-btn.pressed {
+      background-color: #38BDF8;
+      color: #0F172A;
     }
 
-    .action-btn {
-      width: 100%;
-      height: 150px;
-      border-radius: 22px;
-      border: 4px solid #FF9F1C;
-      background-color: #FFF4E0;
-      color: #1B2430;
-      font-size: 20px;
-      font-weight: 900;
-      text-transform: uppercase;
-      touch-action: none;
+    .dpad-center {
+      background-color: #0F172A;
+      border: 2px solid #334155;
+      border-radius: 10px;
     }
 
-    .action-btn.active {
-      background-color: #FF9F1C;
+    .main-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-a {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      background-color: #0284C7;
+      border: 4px solid #38BDF8;
       color: #FFFFFF;
+      font-size: 28px;
+      font-weight: 900;
+      touch-action: none;
+      cursor: pointer;
     }
 
-    .status {
-      padding: 10px 14px;
-      border-radius: 12px;
-      background-color: #F4FAFF;
-      border: 2px solid #CBE7F9;
+    .btn-a:active,
+    .btn-a.pressed {
+      background-color: #38BDF8;
+      color: #0F172A;
+    }
+
+    .btn-b {
+      width: 100%;
+      padding: 18px;
+      border-radius: 16px;
+      background-color: #0F172A;
+      border: 3px solid #F59E0B;
+      color: #FBBF24;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    .btn-b:active,
+    .btn-b.pressed {
+      background-color: #F59E0B;
+      color: #0F172A;
+    }
+
+    .sys-row {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr 1fr;
+      gap: 8px;
+    }
+
+    .sys-btn {
+      padding: 12px 8px;
+      background-color: #0F172A;
+      border: 2px solid #475569;
+      border-radius: 999px;
+      color: #F8FAFC;
       font-size: 13px;
-      font-weight: 700;
-      text-align: center;
+      font-weight: 900;
+      touch-action: none;
+      cursor: pointer;
     }
 
-    .status.error {
-      background-color: #FFE5EA;
-      border-color: #FF4D6D;
-      color: #C9184A;
+    .sys-btn.home {
+      border-color: #38BDF8;
+      color: #38BDF8;
     }
 
-    .status.ok {
-      background-color: #E3F9F5;
-      border-color: #2EC4B6;
-      color: #0F766E;
+    .sys-btn:active,
+    .sys-btn.pressed {
+      background-color: #38BDF8;
+      color: #0F172A;
     }
 
-    .hidden {
-      display: none !important;
+    .num-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding-top: 4px;
+    }
+
+    .num-btn {
+      padding: 14px;
+      border-radius: 999px;
+      background-color: #334155;
+      border: 2px solid #475569;
+      color: #F8FAFC;
+      font-size: 16px;
+      font-weight: 900;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    .num-btn:active,
+    .num-btn.pressed {
+      background-color: #38BDF8;
+      color: #0F172A;
     }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="top-row">
-      <span class="tag">WII ПУЛЬТ</span>
-      <button id="backBtn" class="back-btn" type="button">СТАТЬ ПРИСТАВКОЙ</button>
+  <div class="remote">
+    <div class="top-panel">
+      <div class="row">
+        <input id="pinInput" class="pin-input" type="tel" maxlength="4" placeholder="0000" />
+        <button id="connectBtn" class="btn-flat primary" type="button">Подключиться</button>
+      </div>
+      <div class="row">
+        <button id="sensorsBtn" class="btn-flat" type="button">Датчики</button>
+        <button id="calBtn" class="btn-flat" type="button">КАЛИБРОВКА</button>
+      </div>
+      <div id="statusLine" class="status-line">ВВЕДИТЕ 4-ЗНАЧНЫЙ PIN</div>
     </div>
-    <h1 class="title">ПОДКЛЮЧЕНИЕ К ИГРЕ</h1>
 
-    <div id="statusBox" class="status">ВВЕДИТЕ 4-ЗНАЧНЫЙ PIN С ЭКРАНА</div>
-
-    <div id="connectView" style="display:flex;flex-direction:column;gap:12px;">
-      <input id="pinInput" class="pin-input" type="tel" maxlength="4" placeholder="0000" />
-      <button id="connectBtn" class="btn" type="button">ПОДКЛЮЧИТЬСЯ</button>
+    <div class="dpad-wrap">
+      <div class="dpad">
+        <div></div>
+        <button class="dpad-btn" data-btn="dpad_up" type="button">▲</button>
+        <div></div>
+        <button class="dpad-btn" data-btn="dpad_left" type="button">◀</button>
+        <div class="dpad-center"></div>
+        <button class="dpad-btn" data-btn="dpad_right" type="button">▶</button>
+        <div></div>
+        <button class="dpad-btn" data-btn="dpad_down" type="button">▼</button>
+        <div></div>
+      </div>
     </div>
 
-    <div id="padView" class="hidden" style="display:flex;flex-direction:column;gap:12px;">
-      <button id="actionBtn" class="action-btn" type="button">УДЕРЖИВАЙТЕ ДЛЯ УДАРА / СТАРТА</button>
-      <button id="swingBtn" class="btn secondary" type="button">ТЕСТ ВЗМАХА</button>
+    <div class="main-actions">
+      <button class="btn-a" data-btn="A" type="button">A</button>
+      <button class="btn-b" data-btn="B" type="button">B (УДЕРЖАНИЕ)</button>
+    </div>
+
+    <div class="sys-row">
+      <button class="sys-btn" data-btn="MINUS" type="button">-</button>
+      <button class="sys-btn home" data-btn="HOME" type="button">HOME</button>
+      <button class="sys-btn" data-btn="PLUS" type="button">+</button>
+    </div>
+
+    <div class="num-row">
+      <button class="num-btn" data-btn="1" type="button">1</button>
+      <button class="num-btn" data-btn="2" type="button">2</button>
     </div>
   </div>
 
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script>
     (function () {
-      const statusBox = document.getElementById('statusBox');
-      const backBtn = document.getElementById('backBtn');
-      const connectView = document.getElementById('connectView');
-      const padView = document.getElementById('padView');
       const pinInput = document.getElementById('pinInput');
       const connectBtn = document.getElementById('connectBtn');
-      const actionBtn = document.getElementById('actionBtn');
-      const swingBtn = document.getElementById('swingBtn');
+      const sensorsBtn = document.getElementById('sensorsBtn');
+      const calBtn = document.getElementById('calBtn');
+      const statusLine = document.getElementById('statusLine');
+
+      const urlPin = new URLSearchParams(location.search).get('pin');
+      if (urlPin && /^\d{4}$/.test(urlPin)) {
+        pinInput.value = urlPin;
+      }
 
       let ws = null;
       let peer = null;
@@ -193,19 +309,21 @@
       let gamma = 0;
       let beta = 20;
       let swing = 0;
-      let actionHeld = false;
-      let sensorsStarted = false;
+      let bHeld = false;
+      let sensorsActive = false;
 
-      backBtn.addEventListener('click', function () {
-        window.location.href = 'index.html';
-      });
-
-      function setStatus(text, kind) {
-        statusBox.textContent = text;
-        statusBox.className = 'status' + (kind ? ' ' + kind : '');
+      function setStatus(text, cls) {
+        statusLine.textContent = text;
+        statusLine.className = 'status-line' + (cls ? ' ' + cls : '');
       }
 
-      function sendPayload(obj) {
+      function vibrate(ms) {
+        if (navigator.vibrate) {
+          navigator.vibrate(ms);
+        }
+      }
+
+      function sendObj(obj) {
         const str = JSON.stringify(obj);
         if (ws && ws.readyState === WebSocket.OPEN) {
           ws.send(str);
@@ -215,14 +333,12 @@
         }
       }
 
-      function onConnected(pin) {
+      function onJoined(pin) {
         connectedPin = pin;
-        setStatus('ПОДКЛЮЧЕНО · PIN ' + connectedPin, 'ok');
-        connectView.classList.add('hidden');
-        padView.classList.remove('hidden');
+        setStatus('ПОДКЛЮЧЕНО · PIN ' + pin, 'ok');
       }
 
-      function handleIncoming(raw) {
+      function handleMsg(raw) {
         let msg;
         try {
           msg = typeof raw === 'string' ? JSON.parse(raw) : raw;
@@ -233,170 +349,145 @@
           return;
         }
         if (msg.type === 'joined') {
-          onConnected(msg.pin);
+          onJoined(msg.pin);
         } else if (msg.type === 'hit') {
-          if (navigator.vibrate) {
-            navigator.vibrate(40);
-          }
+          vibrate(40);
         } else if (msg.type === 'error') {
-          setStatus(msg.message || 'ОШИБКА ПОДКЛЮЧЕНИЯ', 'error');
+          setStatus(msg.message || 'ОШИБКА', 'err');
         }
       }
 
-      function initSensors() {
-        if (sensorsStarted) {
-          return;
+      async function enableSensors() {
+        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+          try { await DeviceOrientationEvent.requestPermission(); } catch (err) {}
         }
-        sensorsStarted = true;
+        if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+          try { await DeviceMotionEvent.requestPermission(); } catch (err) {}
+        }
+        if (sensorsActive) { return; }
+        sensorsActive = true;
+        sensorsBtn.classList.add('active-btn');
 
         window.addEventListener('deviceorientation', function (e) {
-          if (typeof e.gamma === 'number') {
-            gamma = e.gamma;
-          }
-          if (typeof e.beta === 'number') {
-            beta = e.beta;
-          }
+          if (typeof e.gamma === 'number') { gamma = e.gamma; }
+          if (typeof e.beta === 'number') { beta = e.beta; }
         });
 
         window.addEventListener('devicemotion', function (e) {
           const acc = e.acceleration || e.accelerationIncludingGravity;
-          if (!acc) {
-            return;
-          }
+          if (!acc) { return; }
           const mag = Math.hypot(acc.x || 0, acc.y || 0, acc.z || 0);
-          if (mag > swing) {
-            swing = mag;
-          }
+          if (mag > swing) { swing = mag; }
         });
 
         setInterval(function () {
           if (connectedPin) {
-            sendPayload({
+            sendObj({
               type: 'sensor_frame',
               gamma: gamma,
               beta: beta,
               swing: swing,
-              actionHeld: actionHeld
+              actionHeld: bHeld
             });
           }
           swing = Math.max(0, swing * 0.45);
         }, 30);
       }
 
-      async function requestSensorPermissions() {
-        if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-          try {
-            await DeviceOrientationEvent.requestPermission();
-          } catch (err) {}
-        }
-        if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
-          try {
-            await DeviceMotionEvent.requestPermission();
-          } catch (err) {}
-        }
-        initSensors();
-      }
-
-      function connectViaPeer(pin) {
+      function connectPeer(pin) {
         if (typeof Peer === 'undefined') {
-          setStatus('СЕРВЕР НЕДОСТУПЕН', 'error');
+          setStatus('СЕРВЕР НЕДОСТУПЕН', 'err');
           return;
         }
-        if (peer) {
-          peer.destroy();
-        }
+        if (peer) { peer.destroy(); }
         peer = new Peer();
         peer.on('open', function () {
           peerConn = peer.connect('move-phone-' + pin, { reliable: false });
-          peerConn.on('open', function () {
-            onConnected(pin);
-          });
-          peerConn.on('data', function (data) {
-            handleIncoming(data);
-          });
+          peerConn.on('open', function () { onJoined(pin); });
+          peerConn.on('data', handleMsg);
           peerConn.on('close', function () {
             connectedPin = null;
-            connectView.classList.remove('hidden');
-            padView.classList.add('hidden');
-            setStatus('СОЕДИНЕНИЕ ЗАКРЫТО', 'error');
+            setStatus('ОТКЛЮЧЕНО', 'err');
           });
         });
         peer.on('error', function () {
-          setStatus('КОМНАТА С ТАКИМ PIN НЕ НАЙДЕНА', 'error');
+          setStatus('КОМНАТА НЕ НАЙДЕНА', 'err');
         });
       }
 
-      function connectWithPin(pin) {
-        if (ws) {
-          ws.close();
-        }
+      function connect(pin) {
+        if (ws) { ws.close(); }
         const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
         let triedPeer = false;
 
         try {
           ws = new WebSocket(proto + '//' + location.host);
-        } catch (err) {
+        } catch {
           triedPeer = true;
-          connectViaPeer(pin);
+          connectPeer(pin);
           return;
         }
 
         ws.addEventListener('open', function () {
           ws.send(JSON.stringify({ type: 'join_controller', pin: pin }));
         });
-        ws.addEventListener('message', function (e) {
-          handleIncoming(e.data);
-        });
+        ws.addEventListener('message', function (e) { handleMsg(e.data); });
         ws.addEventListener('error', function () {
           if (!connectedPin && !triedPeer) {
             triedPeer = true;
-            connectViaPeer(pin);
+            connectPeer(pin);
           }
         });
         ws.addEventListener('close', function () {
           if (!connectedPin && !triedPeer) {
             triedPeer = true;
-            connectViaPeer(pin);
+            connectPeer(pin);
             return;
           }
           if (connectedPin && !(peerConn && peerConn.open)) {
             connectedPin = null;
-            connectView.classList.remove('hidden');
-            padView.classList.add('hidden');
-            setStatus('СОЕДИНЕНИЕ ЗАКРЫТО', 'error');
+            setStatus('ОТКЛЮЧЕНО', 'err');
           }
         });
       }
 
+      sensorsBtn.addEventListener('click', enableSensors);
+
+      calBtn.addEventListener('click', function () {
+        vibrate(25);
+        sendObj({ type: 'button', btn: 'CALIBRATE', state: 'down' });
+      });
+
       connectBtn.addEventListener('click', async function () {
         const pin = pinInput.value.trim();
-        if (pin.length !== 4) {
-          setStatus('ВВЕДИТЕ 4 ЦИФРЫ PIN', 'error');
+        if (!/^\d{4}$/.test(pin)) {
+          setStatus('НУЖНЫ 4 ЦИФРЫ PIN', 'err');
           return;
         }
-        await requestSensorPermissions();
+        await enableSensors();
         setStatus('ПОДКЛЮЧЕНИЕ...', '');
-        connectWithPin(pin);
+        connect(pin);
       });
 
-      actionBtn.addEventListener('pointerdown', function () {
-        actionHeld = true;
-        actionBtn.classList.add('active');
-        if (connectedPin) {
-          sendPayload({ type: 'action' });
+      document.querySelectorAll('[data-btn]').forEach(function (el) {
+        const btnName = el.getAttribute('data-btn');
+        function down(e) {
+          e.preventDefault();
+          el.classList.add('pressed');
+          if (btnName === 'B') { bHeld = true; }
+          vibrate(25);
+          sendObj({ type: 'button', btn: btnName, state: 'down' });
         }
-      });
-
-      window.addEventListener('pointerup', function () {
-        actionHeld = false;
-        actionBtn.classList.remove('active');
-      });
-
-      swingBtn.addEventListener('click', function () {
-        swing = 24;
-        if (connectedPin) {
-          sendPayload({ type: 'swing', power: 24 });
+        function up(e) {
+          e.preventDefault();
+          el.classList.remove('pressed');
+          if (btnName === 'B') { bHeld = false; }
+          sendObj({ type: 'button', btn: btnName, state: 'up' });
         }
+        el.addEventListener('touchstart', down, { passive: false });
+        el.addEventListener('touchend', up, { passive: false });
+        el.addEventListener('mousedown', down);
+        el.addEventListener('mouseup', up);
       });
     })();
   </script>

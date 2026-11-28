@@ -3,1498 +3,406 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>WII SPORTS 3D — MOTION ARENA</title>
+  <title>Wii Menu</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background-color: #87CEEB;
-      color: #1B2430;
+      background-color: #E8EEF5;
+      color: #334155;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     }
 
-    #sceneCanvas {
-      display: block;
-      width: 100vw;
-      height: 100vh;
-    }
-
-    .hud {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      padding: 16px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      pointer-events: none;
-      z-index: 10;
-    }
-
-    .hud-col {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .hud-col.right {
-      align-items: flex-end;
-    }
-
-    .hud-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-
-    .wii-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 16px;
-      background-color: #FFFFFF;
-      border: 3px solid #2CA8E8;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 0.04em;
-      color: #1B2430;
-    }
-
-    .wii-btn {
-      pointer-events: auto;
-      padding: 8px 16px;
-      background-color: #FFFFFF;
-      border: 3px solid #2CA8E8;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 800;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: #1B2430;
-      cursor: pointer;
-    }
-
-    .wii-btn:hover {
-      background-color: #2CA8E8;
-      color: #FFFFFF;
-    }
-
-    .wii-btn.hidden {
-      display: none;
-    }
-
-    .status-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background-color: #FF4D6D;
-    }
-
-    .status-dot.online {
-      background-color: #2EC4B6;
-    }
-
-    .pin-value {
-      color: #2CA8E8;
-      font-weight: 900;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .score-pill {
-      display: flex;
-      align-items: baseline;
-      gap: 18px;
-      padding: 10px 20px;
-      background-color: #FFFFFF;
-      border: 3px solid #2CA8E8;
-      border-radius: 20px;
-    }
-
-    .stat-block {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .stat-label {
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      color: #6B7A8C;
-      text-transform: uppercase;
-    }
-
-    .stat-num {
-      font-size: 24px;
-      font-weight: 900;
-      line-height: 1.1;
-      font-variant-numeric: tabular-nums;
-      color: #1B2430;
-    }
-
-    .stat-num.accent {
-      color: #2CA8E8;
-    }
-
-    .stat-num.combo {
-      color: #FF9F1C;
-    }
-
-    .power-pill {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 7px 14px;
-      background-color: #FFFFFF;
-      border: 3px solid #2CA8E8;
-      border-radius: 999px;
-    }
-
-    .power-track {
-      width: 96px;
-      height: 8px;
-      background-color: #E3EFF8;
-      border-radius: 999px;
-      overflow: hidden;
-    }
-
-    .power-fill {
-      width: 0%;
+    .screen {
+      width: 100%;
       height: 100%;
-      background-color: #2CA8E8;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
 
-    .overlay {
-      position: fixed;
-      inset: 0;
-      background-color: rgba(135, 206, 235, 0.72);
+    .top-title-bar {
+      padding: 18px 24px 6px 24px;
+      text-align: center;
+      font-size: 22px;
+      font-weight: 800;
+      color: #475569;
+      min-height: 52px;
+    }
+
+    .grid-stage {
+      flex: 1;
       display: flex;
       align-items: center;
       justify-content: center;
-      z-index: 20;
-      padding: 20px;
+      padding: 8px 24px;
+      gap: 18px;
     }
 
-    .overlay.hidden {
-      display: none;
+    .arrow-side {
+      font-size: 28px;
+      font-weight: 900;
+      color: #38BDF8;
     }
 
-    .wii-card {
+    .channels-grid {
       width: 100%;
-      max-width: 680px;
+      max-width: 900px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(2, 165px);
+      gap: 16px;
+    }
+
+    .channel-tile {
       background-color: #FFFFFF;
-      border: 4px solid #2CA8E8;
-      border-radius: 28px;
-      padding: 28px;
+      border: 4px solid #CBD5E1;
+      border-radius: 26px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      text-align: center;
     }
 
-    .card-header {
+    .channel-tile.focused,
+    .channel-tile:hover {
+      border-color: #38BDF8;
+      background-color: #F0F9FF;
+    }
+
+    .channel-tile.empty {
+      background-color: #F1F5F9;
+      border-color: #DCE5EE;
+      cursor: default;
+    }
+
+    .tile-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #FFFFFF;
+      background-color: #2CA8E8;
+    }
+
+    .tile-badge.orange { background-color: #FF9F1C; }
+    .tile-badge.green { background-color: #10B981; }
+    .tile-badge.dark { background-color: #64748B; }
+
+    .tile-name {
+      font-size: 20px;
+      font-weight: 900;
+      color: #1E293B;
+      line-height: 1.15;
+    }
+
+    .tile-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: #64748B;
+    }
+
+    .wii-logo {
+      font-size: 32px;
+      font-weight: 900;
+      color: #CBD5E1;
+      letter-spacing: 0.04em;
+    }
+
+    .bottom-dock {
+      background-color: #DCE5EE;
+      border-top: 4px solid #CBD5E1;
+      padding: 14px 28px 16px 28px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      border-bottom: 3px solid #E3EFF8;
-      padding-bottom: 14px;
+      gap: 16px;
     }
 
-    .card-tag {
-      display: inline-block;
-      padding: 4px 12px;
-      background-color: #2CA8E8;
-      color: #FFFFFF;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 900;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      margin-bottom: 6px;
+    .dock-left {
+      display: flex;
+      gap: 10px;
+      align-items: center;
     }
 
-    .card-title {
-      font-size: 28px;
-      font-weight: 900;
-      color: #1B2430;
-      line-height: 1.1;
-    }
-
-    .pin-box {
+    .dock-btn {
       padding: 10px 18px;
-      background-color: #F0F8FF;
-      border: 3px solid #2CA8E8;
-      border-radius: 16px;
+      background-color: #FFFFFF;
+      border: 3px solid #94A3B8;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #334155;
+      cursor: pointer;
+    }
+
+    .dock-btn:hover {
+      border-color: #38BDF8;
+      color: #0284C7;
+    }
+
+    .dock-center {
       text-align: center;
     }
 
-    .pin-box-label {
-      font-size: 10px;
-      font-weight: 800;
-      color: #6B7A8C;
-      text-transform: uppercase;
+    .clock-text {
+      font-size: 30px;
+      font-weight: 900;
+      color: #64748B;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
       letter-spacing: 0.08em;
     }
 
-    .pin-box-code {
-      font-size: 26px;
-      font-weight: 900;
-      color: #2CA8E8;
-      letter-spacing: 0.14em;
-      font-variant-numeric: tabular-nums;
+    .date-text {
+      font-size: 13px;
+      font-weight: 800;
+      color: #475569;
+      margin-top: 4px;
+      letter-spacing: 0.04em;
     }
 
-    .mode-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-    }
-
-    .mode-btn {
-      padding: 16px;
-      background-color: #F4FAFF;
-      border: 3px solid #CBE7F9;
-      border-radius: 18px;
-      text-align: left;
-      cursor: pointer;
+    .dock-right {
       display: flex;
       flex-direction: column;
+      align-items: flex-end;
       gap: 6px;
-      color: #1B2430;
     }
 
-    .mode-btn:hover {
-      border-color: #2CA8E8;
-      background-color: #E8F5FE;
+    .pin-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      background-color: #FFFFFF;
+      border: 3px solid #38BDF8;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 900;
+      color: #1E293B;
     }
 
-    .mode-btn-tag {
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background-color: #F43F5E;
+    }
+
+    .dot.online {
+      background-color: #10B981;
+    }
+
+    .p1-pointer {
+      position: fixed;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 4px solid #38BDF8;
+      background-color: #FFFFFF;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       font-size: 10px;
       font-weight: 900;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #2CA8E8;
+      color: #0284C7;
     }
 
-    .mode-btn-title {
-      font-size: 17px;
-      font-weight: 900;
-    }
-
-    .mode-btn-desc {
-      font-size: 12px;
-      line-height: 1.4;
-      color: #526173;
-    }
-
-    .result-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-    }
-
-    .result-item {
-      padding: 14px;
-      background-color: #F4FAFF;
-      border: 3px solid #CBE7F9;
-      border-radius: 16px;
-      text-align: center;
-    }
-
-    .btn-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
-
-    .primary-btn {
-      padding: 14px 20px;
-      background-color: #2CA8E8;
-      color: #FFFFFF;
-      border: 3px solid #2CA8E8;
-      border-radius: 999px;
-      font-size: 14px;
-      font-weight: 900;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      cursor: pointer;
-    }
-
-    .primary-btn:hover {
-      background-color: #1E8EC8;
-      border-color: #1E8EC8;
-    }
-
-    .secondary-btn {
-      padding: 14px 20px;
-      background-color: #FFFFFF;
-      color: #1B2430;
-      border: 3px solid #CBE7F9;
-      border-radius: 999px;
-      font-size: 14px;
-      font-weight: 900;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      cursor: pointer;
-    }
-
-    .secondary-btn:hover {
-      border-color: #2CA8E8;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    .hit-toast {
-      position: fixed;
-      left: 50%;
-      top: 22%;
-      transform: translateX(-50%);
-      padding: 8px 18px;
-      background-color: #FFFFFF;
-      border: 3px solid #FF9F1C;
-      border-radius: 999px;
-      font-size: 16px;
-      font-weight: 900;
-      color: #FF9F1C;
-      pointer-events: none;
-      z-index: 15;
+    @media (max-width: 720px) {
+      .channels-grid {
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: auto;
+      }
+      .arrow-side { display: none; }
     }
   </style>
 </head>
 <body>
-  <canvas id="sceneCanvas"></canvas>
+  <div class="screen">
+    <header id="activeTitle" class="top-title-bar">Wii Sports Resort · Катана</header>
 
-  <div class="hud">
-    <div class="hud-col">
-      <div class="hud-row">
-        <div class="wii-pill">
-          <span id="statusDot" class="status-dot"></span>
-          <span id="statusText">МЫШЬ / ОЖИДАНИЕ ПУЛЬТА</span>
-        </div>
-        <div class="wii-pill">
-          <span>PIN:</span>
-          <span id="hudPin" class="pin-value">0000</span>
-        </div>
-        <button id="calibrateBtn" class="wii-btn" type="button">КАЛИБРОВКА (C)</button>
-        <button id="joystickBtn" class="wii-btn" type="button">СТАТЬ ДЖОЙСТИКОМ</button>
-        <button id="menuBtn" class="wii-btn hidden" type="button">МЕНЮ (ESC)</button>
-      </div>
-    </div>
-
-    <div class="hud-col right">
-      <div class="score-pill">
-        <div class="stat-block">
-          <span class="stat-label">СЧЁТ</span>
-          <span id="scoreValue" class="stat-num">0</span>
-        </div>
-        <div class="stat-block">
-          <span class="stat-label">КОМБО</span>
-          <span id="comboValue" class="stat-num combo">x1</span>
-        </div>
-        <div class="stat-block">
-          <span class="stat-label">ВРЕМЯ</span>
-          <span id="timerValue" class="stat-num accent">60</span>
-        </div>
-      </div>
-
-      <div class="power-pill">
-        <span class="stat-label">ВЗМАХ</span>
-        <div class="power-track">
-          <div id="powerFill" class="power-fill"></div>
-        </div>
-        <span id="powerNum" class="stat-label" style="color:#1B2430;min-width:26px;text-align:right;">0</span>
-      </div>
-    </div>
-  </div>
-
-  <div id="hitToast" class="hit-toast hidden">+100</div>
-
-  <div id="overlay" class="overlay">
-    <div id="hubView" class="wii-card">
-      <div class="card-header">
-        <div>
-          <span class="card-tag">WII SPORTS 3D</span>
-          <h1 class="card-title">ВЫБЕРИ РЕЖИМ ИГРЫ</h1>
-        </div>
-        <div class="pin-box">
-          <div class="pin-box-label">PIN КОМНАТЫ</div>
-          <div id="overlayPin" class="pin-box-code">0000</div>
-        </div>
-      </div>
-
-      <div class="mode-grid">
-        <button class="mode-btn" data-mode="racket" type="button">
-          <span class="mode-btn-tag">WII SPORTS · РАКЕТКА</span>
-          <span class="mode-btn-title">ТЕННИС И МИШЕНИ</span>
-          <span class="mode-btn-desc">Отбивай 3D-мячи обратно Mii-сопернику и разбивай вылетающие фрукты ракеткой.</span>
+    <main class="grid-stage">
+      <div class="arrow-side">◀</div>
+      <div class="channels-grid">
+        <button class="channel-tile focused" data-href="games/slice.html" data-title="Wii Sports Resort · Катана" type="button">
+          <span class="tile-badge orange">RESORT</span>
+          <div class="tile-name">КАТАНА</div>
+          <div class="tile-sub">Бамбук и фрукты</div>
         </button>
 
-        <button class="mode-btn" data-mode="katana" type="button">
-          <span class="mode-btn-tag">WII SPORTS RESORT · КАТАНА</span>
-          <span class="mode-btn-title">РАЗРУБАНИЕ БАМБУКА</span>
-          <span class="mode-btn-desc">Разрубай вылетающие бамбуковые цилиндры и фрукты на две 3D-половинки.</span>
+        <button class="channel-tile" data-href="games/tennis.html" data-title="Wii Sports · Теннис" type="button">
+          <span class="tile-badge green">SPORTS</span>
+          <div class="tile-name">ТЕННИС</div>
+          <div class="tile-sub">Матч с Mii-ботом</div>
         </button>
+
+        <button class="channel-tile" data-href="games/bowling.html" data-title="Wii Sports · Боулинг" type="button">
+          <span class="tile-badge">SPORTS</span>
+          <div class="tile-name">БОУЛИНГ</div>
+          <div class="tile-sub">Зажми B и брось</div>
+        </button>
+
+        <button class="channel-tile" data-href="controller.html" data-title="Пульт · Wii Remote" type="button">
+          <span class="tile-badge dark">ПУЛЬТ</span>
+          <div class="tile-name">ДЖОЙСТИК</div>
+          <div class="tile-sub">Открыть пульт</div>
+        </button>
+
+        <div class="channel-tile empty" aria-hidden="true">
+          <div class="wii-logo">Wii</div>
+        </div>
+
+        <div class="channel-tile empty" aria-hidden="true">
+          <div class="wii-logo">Wii</div>
+        </div>
+      </div>
+      <div class="arrow-side">▶</div>
+    </main>
+
+    <footer class="bottom-dock">
+      <div class="dock-left">
+        <button id="calBtn" class="dock-btn" type="button">Калибровка (C)</button>
+        <button id="joyBtn" class="dock-btn" type="button">Стать джойстиком</button>
       </div>
 
-      <button id="hubJoystickBtn" class="secondary-btn" type="button">ОТКРЫТЬ ЭТО УСТРОЙСТВО КАК ДЖОЙСТИК (ПУЛЬТ)</button>
-    </div>
+      <div class="dock-center">
+        <div id="clockText" class="clock-text">00:00</div>
+        <div id="dateText" class="date-text">СУББОТА, 28 НОЯБ.</div>
+      </div>
 
-    <div id="resultView" class="wii-card hidden" style="max-width:480px;">
-      <div>
-        <span class="card-tag">РАУНД ЗАВЕРШЁН</span>
-        <h2 id="resultTitle" class="card-title">ИТОГИ МАТЧА</h2>
-      </div>
-      <div class="result-grid">
-        <div class="result-item">
-          <div class="stat-label">СЧЁТ</div>
-          <div id="finalScore" class="stat-num">0</div>
-        </div>
-        <div class="result-item">
-          <div class="stat-label">ПОПАДАНИЯ</div>
-          <div id="finalHits" class="stat-num accent">0</div>
-        </div>
-        <div class="result-item">
-          <div class="stat-label">МАКС. КОМБО</div>
-          <div id="finalCombo" class="stat-num combo">x1</div>
+      <div class="dock-right">
+        <div class="pin-status">
+          <span id="statusDot" class="dot"></span>
+          <span>P1 | PIN: <span id="pinText" style="color:#0284C7;">0000</span></span>
         </div>
       </div>
-      <div class="btn-row">
-        <button id="replayBtn" class="primary-btn" type="button">ИГРАТЬ СНОВА</button>
-        <button id="toHubBtn" class="secondary-btn" type="button">В МЕНЮ</button>
-      </div>
-    </div>
+    </footer>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+  <div id="p1Pointer" class="p1-pointer">P1</div>
+
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="js/wii-client.js"></script>
   <script>
     (function () {
-      const canvas = document.getElementById('sceneCanvas');
+      const activeTitle = document.getElementById('activeTitle');
+      const clockText = document.getElementById('clockText');
+      const dateText = document.getElementById('dateText');
       const statusDot = document.getElementById('statusDot');
-      const statusText = document.getElementById('statusText');
-      const hudPinEl = document.getElementById('hudPin');
-      const overlayPinEl = document.getElementById('overlayPin');
-      const joystickBtn = document.getElementById('joystickBtn');
-      const hubJoystickBtn = document.getElementById('hubJoystickBtn');
-      const calibrateBtn = document.getElementById('calibrateBtn');
-      const menuBtn = document.getElementById('menuBtn');
-      const scoreValueEl = document.getElementById('scoreValue');
-      const comboValueEl = document.getElementById('comboValue');
-      const timerValueEl = document.getElementById('timerValue');
-      const powerFillEl = document.getElementById('powerFill');
-      const powerNumEl = document.getElementById('powerNum');
-      const hitToastEl = document.getElementById('hitToast');
+      const pinText = document.getElementById('pinText');
+      const p1Pointer = document.getElementById('p1Pointer');
+      const calBtn = document.getElementById('calBtn');
+      const joyBtn = document.getElementById('joyBtn');
+      const tiles = Array.from(document.querySelectorAll('.channel-tile[data-href]'));
 
-      const overlay = document.getElementById('overlay');
-      const hubView = document.getElementById('hubView');
-      const resultView = document.getElementById('resultView');
-      const resultTitle = document.getElementById('resultTitle');
-      const finalScoreEl = document.getElementById('finalScore');
-      const finalHitsEl = document.getElementById('finalHits');
-      const finalComboEl = document.getElementById('finalCombo');
-      const replayBtn = document.getElementById('replayBtn');
-      const toHubBtn = document.getElementById('toHubBtn');
+      let ptrX = window.innerWidth * 0.5;
+      let ptrY = window.innerHeight * 0.5;
+      let rawGamma = 0;
+      let rawBeta = 20;
+      let zeroGamma = 0;
+      let zeroBeta = 20;
 
-      const FRAME_INTERVAL = 1000 / 60;
-      const SWING_THRESHOLD = 11;
-      const MOUSE_SWING_SPEED = 1050;
-      const SWING_ACTIVE_MS = 240;
-      const GRAVITY = -16;
+      const DAYS = ['ВОСКРЕСЕНЬЕ', 'ПОНЕДЕЛЬНИК', 'ВТОРНИК', 'СРЕДА', 'ЧЕТВЕРГ', 'ПЯТНИЦА', 'СУББОТА'];
+      const MONTHS = ['ЯНВ.', 'ФЕВ.', 'МАР.', 'АПР.', 'МАЯ', 'ИЮН.', 'ИЮЛ.', 'АВГ.', 'СЕН.', 'ОКТ.', 'НОЯБ.', 'ДЕК.'];
 
-      const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: false, powerPreference: 'low-power' });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-      renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.shadowMap.enabled = false;
-
-      const scene = new THREE.Scene();
-      scene.background = new THREE.Color(0x87CEEB);
-      scene.fog = new THREE.Fog(0x87CEEB, 24, 62);
-
-      const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 80);
-      camera.position.set(0, 3.6, 8.8);
-      camera.lookAt(0, 1.4, -2.5);
-
-      const ambientLight = new THREE.AmbientLight(0xFFFFFF, 0.72);
-      scene.add(ambientLight);
-
-      const dirLight = new THREE.DirectionalLight(0xFFFDF5, 0.85);
-      dirLight.position.set(8, 14, 10);
-      scene.add(dirLight);
-
-      const matGrass = new THREE.MeshLambertMaterial({ color: 0x58C952, flatShading: true });
-      const matCourt = new THREE.MeshLambertMaterial({ color: 0x3FA34D, flatShading: true });
-      const matWhite = new THREE.MeshLambertMaterial({ color: 0xFFFFFF, flatShading: true });
-      const matFence = new THREE.MeshLambertMaterial({ color: 0xE6EEF5, flatShading: true });
-      const matTrunk = new THREE.MeshLambertMaterial({ color: 0x8A5A36, flatShading: true });
-      const matLeafA = new THREE.MeshLambertMaterial({ color: 0x3BB24A, flatShading: true });
-      const matLeafB = new THREE.MeshLambertMaterial({ color: 0x2B9348, flatShading: true });
-      const matSkin = new THREE.MeshLambertMaterial({ color: 0xF7D3B0, flatShading: true });
-      const matShirt = new THREE.MeshLambertMaterial({ color: 0x2CA8E8, flatShading: true });
-      const matBlack = new THREE.MeshLambertMaterial({ color: 0x1B2430, flatShading: true });
-      const matGold = new THREE.MeshLambertMaterial({ color: 0xFFD23F, flatShading: true });
-      const matSteel = new THREE.MeshLambertMaterial({ color: 0xE8EEF5, flatShading: true });
-      const matRacket = new THREE.MeshLambertMaterial({ color: 0x2CA8E8, flatShading: true });
-      const matBall = new THREE.MeshLambertMaterial({ color: 0xC8F526, flatShading: true });
-      const matBamboo = new THREE.MeshLambertMaterial({ color: 0x52B748, flatShading: true });
-      const matBambooDark = new THREE.MeshLambertMaterial({ color: 0x337A2C, flatShading: true });
-      const matFruit = new THREE.MeshLambertMaterial({ color: 0xFF4D6D, flatShading: true });
-      const matSwing = new THREE.MeshLambertMaterial({ color: 0xFFE600, flatShading: true, transparent: true, opacity: 0.75 });
-      const matShadow = new THREE.MeshBasicMaterial({ color: 0x1B2430, transparent: true, opacity: 0.25 });
-
-      const geoShadow = new THREE.CircleGeometry(0.55, 12);
-      const geoBall = new THREE.SphereGeometry(0.36, 10, 8);
-      const geoBallStripe = new THREE.TorusGeometry(0.36, 0.035, 6, 14);
-      const geoBamboo = new THREE.CylinderGeometry(0.24, 0.24, 1.1, 8);
-      const geoBambooRing = new THREE.CylinderGeometry(0.27, 0.27, 0.1, 8);
-      const geoBambooHalf = new THREE.CylinderGeometry(0.24, 0.24, 0.54, 8);
-      const geoFruit = new THREE.SphereGeometry(0.38, 9, 7);
-      const geoFruitLeaf = new THREE.ConeGeometry(0.14, 0.3, 5);
-      const geoFruitHalf = new THREE.SphereGeometry(0.36, 8, 5, 0, Math.PI * 2, 0, Math.PI * 0.5);
-
-      function createBlobShadow(scale) {
-        const mesh = new THREE.Mesh(geoShadow, matShadow);
-        mesh.rotation.x = -Math.PI * 0.5;
-        mesh.position.y = 0.03;
-        mesh.scale.set(scale, scale, 1);
-        return mesh;
+      function updateClock() {
+        const d = new Date();
+        clockText.textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+        dateText.textContent = DAYS[d.getDay()] + ', ' + d.getDate() + ' ' + MONTHS[d.getMonth()];
       }
+      updateClock();
+      setInterval(updateClock, 15000);
 
-      function createTree(x, z, scale) {
-        const group = new THREE.Group();
-        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.38, 2.2, 7), matTrunk);
-        trunk.position.y = 1.1;
-        group.add(trunk);
+      function clamp(v, min, max) { return v < min ? min : (v > max ? max : v); }
 
-        const crown1 = new THREE.Mesh(new THREE.SphereGeometry(1.15, 7, 6), matLeafA);
-        crown1.position.set(0, 2.5, 0);
-        group.add(crown1);
-
-        const crown2 = new THREE.Mesh(new THREE.ConeGeometry(1.05, 1.6, 7), matLeafB);
-        crown2.position.set(0.35, 3.2, -0.2);
-        group.add(crown2);
-
-        const shadow = createBlobShadow(2.2);
-        group.add(shadow);
-
-        group.position.set(x, 0, z);
-        group.scale.setScalar(scale);
-        return group;
-      }
-
-      function createCourtEnvironment() {
-        const env = new THREE.Group();
-
-        const lawn = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), matGrass);
-        lawn.rotation.x = -Math.PI * 0.5;
-        env.add(lawn);
-
-        const court = new THREE.Mesh(new THREE.BoxGeometry(12, 0.04, 18), matCourt);
-        court.position.set(0, 0.01, -3);
-        env.add(court);
-
-        const lineLongGeo = new THREE.BoxGeometry(0.14, 0.05, 18);
-        const lineLeft = new THREE.Mesh(lineLongGeo, matWhite);
-        lineLeft.position.set(-5.9, 0.02, -3);
-        env.add(lineLeft);
-
-        const lineRight = new THREE.Mesh(lineLongGeo, matWhite);
-        lineRight.position.set(5.9, 0.02, -3);
-        env.add(lineRight);
-
-        const lineWideGeo = new THREE.BoxGeometry(12, 0.05, 0.14);
-        const lineBack = new THREE.Mesh(lineWideGeo, matWhite);
-        lineBack.position.set(0, 0.02, -11.9);
-        env.add(lineBack);
-
-        const lineFront = new THREE.Mesh(lineWideGeo, matWhite);
-        lineFront.position.set(0, 0.02, 5.9);
-        env.add(lineFront);
-
-        const lineNet = new THREE.Mesh(lineWideGeo, matWhite);
-        lineNet.position.set(0, 0.02, -3);
-        env.add(lineNet);
-
-        const postGeo = new THREE.CylinderGeometry(0.08, 0.08, 1.1, 6);
-        for (let x = -7; x <= 7; x += 3.5) {
-          const post = new THREE.Mesh(postGeo, matFence);
-          post.position.set(x, 0.55, -14);
-          env.add(post);
+      function focusTile(idx) {
+        for (let i = 0; i < tiles.length; i++) {
+          tiles[i].classList.toggle('focused', i === idx);
         }
-        const rail = new THREE.Mesh(new THREE.BoxGeometry(14.4, 0.12, 0.12), matFence);
-        rail.position.set(0, 0.95, -14);
-        env.add(rail);
-
-        env.add(createTree(-11, -16, 1.2));
-        env.add(createTree(-6, -20, 1.0));
-        env.add(createTree(7, -19, 1.15));
-        env.add(createTree(12, -15, 1.3));
-        env.add(createTree(-14, -7, 0.95));
-        env.add(createTree(14, -8, 1.05));
-
-        return env;
-      }
-
-      function createMiiCharacter() {
-        const mii = new THREE.Group();
-
-        const torso = new THREE.Mesh(new THREE.SphereGeometry(0.62, 10, 8), matShirt);
-        torso.scale.set(0.9, 1.25, 0.75);
-        torso.position.y = 1.05;
-        mii.add(torso);
-
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.5, 12, 10), matSkin);
-        head.position.y = 2.22;
-        mii.add(head);
-
-        const eyeGeo = new THREE.SphereGeometry(0.055, 6, 6);
-        const eyeL = new THREE.Mesh(eyeGeo, matBlack);
-        eyeL.position.set(-0.16, 2.26, 0.45);
-        mii.add(eyeL);
-
-        const eyeR = new THREE.Mesh(eyeGeo, matBlack);
-        eyeR.position.set(0.16, 2.26, 0.45);
-        mii.add(eyeR);
-
-        const handGeo = new THREE.SphereGeometry(0.16, 8, 6);
-        const handL = new THREE.Mesh(handGeo, matSkin);
-        handL.position.set(-0.85, 1.1, 0.25);
-        mii.add(handL);
-
-        const propGroup = new THREE.Group();
-        propGroup.position.set(0.88, 1.15, 0.3);
-
-        const handR = new THREE.Mesh(handGeo, matSkin);
-        propGroup.add(handR);
-
-        const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.55, 6), matBlack);
-        handle.position.y = 0.3;
-        propGroup.add(handle);
-
-        const headRing = new THREE.Mesh(new THREE.TorusGeometry(0.38, 0.06, 6, 12), matRacket);
-        headRing.position.y = 0.9;
-        propGroup.add(headRing);
-
-        mii.add(propGroup);
-        mii.add(createBlobShadow(1.3));
-        mii.position.set(0, 0, -8.5);
-        mii.userData.prop = propGroup;
-
-        return mii;
-      }
-
-      function createPlayerTool(mode) {
-        const tool = new THREE.Group();
-
-        if (mode === 'racket') {
-          const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.075, 0.65, 7), matBlack);
-          grip.position.y = -0.35;
-          tool.add(grip);
-
-          const throat = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 0.3, 6), matRacket);
-          throat.position.y = 0.1;
-          tool.add(throat);
-
-          const rim = new THREE.Mesh(new THREE.TorusGeometry(0.48, 0.065, 7, 14), matRacket);
-          rim.position.y = 0.72;
-          tool.add(rim);
-
-          const face = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.03, 12), matWhite);
-          face.rotation.x = Math.PI * 0.5;
-          face.position.y = 0.72;
-          tool.add(face);
-        } else {
-          const hilt = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.065, 0.45, 7), matBlack);
-          hilt.position.y = -0.25;
-          tool.add(hilt);
-
-          const guard = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.06, 8), matGold);
-          guard.position.y = 0.0;
-          tool.add(guard);
-
-          const blade = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.55, 0.03), matSteel);
-          blade.position.y = 0.8;
-          tool.add(blade);
-        }
-
-        const swingRing = new THREE.Mesh(new THREE.TorusGeometry(0.7, 0.06, 6, 14), matSwing);
-        swingRing.position.y = 0.65;
-        swingRing.visible = false;
-        tool.add(swingRing);
-        tool.userData.swingRing = swingRing;
-
-        return tool;
-      }
-
-      function createBallGroup() {
-        const g = new THREE.Group();
-        const core = new THREE.Mesh(geoBall, matBall);
-        g.add(core);
-        const stripe = new THREE.Mesh(geoBallStripe, matWhite);
-        stripe.rotation.x = Math.PI * 0.35;
-        g.add(stripe);
-        return g;
-      }
-
-      function createBambooGroup() {
-        const g = new THREE.Group();
-        const body = new THREE.Mesh(geoBamboo, matBamboo);
-        g.add(body);
-        const ring1 = new THREE.Mesh(geoBambooRing, matBambooDark);
-        ring1.position.y = 0.28;
-        g.add(ring1);
-        const ring2 = new THREE.Mesh(geoBambooRing, matBambooDark);
-        ring2.position.y = -0.28;
-        g.add(ring2);
-        return g;
-      }
-
-      function createFruitGroup() {
-        const g = new THREE.Group();
-        const body = new THREE.Mesh(geoFruit, matFruit);
-        g.add(body);
-        const leaf = new THREE.Mesh(geoFruitLeaf, matLeafA);
-        leaf.position.y = 0.42;
-        g.add(leaf);
-        return g;
-      }
-
-      function createTargetHalfGroup(isBamboo) {
-        const g = new THREE.Group();
-        if (isBamboo) {
-          const mesh = new THREE.Mesh(geoBambooHalf, matBamboo);
-          g.add(mesh);
-        } else {
-          const mesh = new THREE.Mesh(geoFruitHalf, matFruit);
-          g.add(mesh);
-        }
-        return g;
-      }
-
-      const courtEnv = createCourtEnvironment();
-      scene.add(courtEnv);
-
-      const miiOpponent = createMiiCharacter();
-      scene.add(miiOpponent);
-
-      const racketTool = createPlayerTool('racket');
-      const katanaTool = createPlayerTool('katana');
-      katanaTool.visible = false;
-      scene.add(racketTool);
-      scene.add(katanaTool);
-
-      const TARGET_POOL_SIZE = 18;
-      const targetPool = new Array(TARGET_POOL_SIZE);
-      for (let i = 0; i < TARGET_POOL_SIZE; i++) {
-        const ballG = createBallGroup();
-        const bambooG = createBambooGroup();
-        const fruitG = createFruitGroup();
-        const shadowM = createBlobShadow(0.95);
-        ballG.visible = false;
-        bambooG.visible = false;
-        fruitG.visible = false;
-        shadowM.visible = false;
-        scene.add(ballG);
-        scene.add(bambooG);
-        scene.add(fruitG);
-        scene.add(shadowM);
-        targetPool[i] = {
-          active: false,
-          kind: 'ball',
-          ballMesh: ballG,
-          bambooMesh: bambooG,
-          fruitMesh: fruitG,
-          shadowMesh: shadowM,
-          x: 0,
-          y: 0,
-          z: 0,
-          vx: 0,
-          vy: 0,
-          vz: 0,
-          rx: 0,
-          ry: 0,
-          vrx: 0,
-          vry: 0,
-          radius: 0.48,
-          life: 0,
-          deflectCooldown: 0
-        };
-      }
-
-      const HALF_POOL_SIZE = 28;
-      const halfPool = new Array(HALF_POOL_SIZE);
-      for (let i = 0; i < HALF_POOL_SIZE; i++) {
-        const bambooH = createTargetHalfGroup(true);
-        const fruitH = createTargetHalfGroup(false);
-        bambooH.visible = false;
-        fruitH.visible = false;
-        scene.add(bambooH);
-        scene.add(fruitH);
-        halfPool[i] = {
-          active: false,
-          isBamboo: true,
-          bambooMesh: bambooH,
-          fruitMesh: fruitH,
-          x: 0,
-          y: 0,
-          z: 0,
-          vx: 0,
-          vy: 0,
-          vz: 0,
-          rx: 0,
-          rz: 0,
-          vrx: 0,
-          vrz: 0,
-          life: 0,
-          maxLife: 1.1
-        };
-      }
-
-      const state = {
-        phase: 'hub',
-        mode: 'racket',
-        pin: String(Math.floor(1000 + Math.random() * 9000)),
-        score: 0,
-        hits: 0,
-        combo: 1,
-        maxCombo: 1,
-        comboTimer: 0,
-        timeLeft: 60,
-        spawnTimer: 0,
-        toolX: 0,
-        toolY: 1.6,
-        targetToolX: 0,
-        targetToolY: 1.6,
-        tiltGamma: 0,
-        tiltBeta: 0,
-        swingUntil: 0,
-        swingPower: 0,
-        displayPower: 0,
-        actionHeld: false,
-        mouseDown: false,
-        lastMouseX: window.innerWidth * 0.5,
-        lastMouseY: window.innerHeight * 0.5,
-        lastMouseTime: performance.now(),
-        controllerConnected: false,
-        lastSensorAt: 0,
-        rawGamma: 0,
-        rawBeta: 20,
-        zeroGamma: 0,
-        zeroBeta: 20,
-        lastRemoteActionAt: 0,
-        toastUntil: 0
-      };
-
-      hudPinEl.textContent = state.pin;
-      overlayPinEl.textContent = state.pin;
-
-      let ws = null;
-      let reconnectTimer = null;
-      let peer = null;
-      let peerConn = null;
-
-      function goJoystick() {
-        window.location.href = 'controller.html';
-      }
-      joystickBtn.addEventListener('click', goJoystick);
-      hubJoystickBtn.addEventListener('click', goJoystick);
-
-      function getWsUrl() {
-        if (location.protocol === 'http:' || location.protocol === 'https:') {
-          const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-          return proto + '//' + location.host;
-        }
-        return 'ws://localhost:8080';
-      }
-
-      function sendHit() {
-        if (ws && ws.readyState === WebSocket.OPEN) {
-          ws.send('{"type":"hit"}');
-        }
-        if (peerConn && peerConn.open) {
-          peerConn.send('{"type":"hit"}');
+        if (tiles[idx]) {
+          activeTitle.textContent = tiles[idx].getAttribute('data-title');
         }
       }
 
-      function initPeerHost() {
-        if (typeof Peer === 'undefined') {
-          return;
-        }
-        try {
-          peer = new Peer('move-phone-' + state.pin);
-          peer.on('connection', function (conn) {
-            peerConn = conn;
-            conn.on('open', function () {
-              state.controllerConnected = true;
-              state.lastSensorAt = performance.now();
-              conn.send(JSON.stringify({ type: 'joined', pin: state.pin }));
-            });
-            conn.on('data', function (data) {
-              handleMessage(typeof data === 'string' ? data : JSON.stringify(data));
-            });
-            conn.on('close', function () {
-              if (peerConn === conn) {
-                peerConn = null;
-                state.controllerConnected = false;
-              }
-            });
-          });
-        } catch (err) {}
-      }
-      initPeerHost();
-
-      function clamp(val, min, max) {
-        return val < min ? min : (val > max ? max : val);
-      }
-
-      function showToast(text, color) {
-        hitToastEl.textContent = text;
-        hitToastEl.style.color = color;
-        hitToastEl.style.borderColor = color;
-        hitToastEl.classList.remove('hidden');
-        state.toastUntil = performance.now() + 650;
-      }
-
-      function calibrateController() {
-        state.zeroGamma = state.rawGamma;
-        state.zeroBeta = state.rawBeta;
-      }
-
-      function triggerSwing(power) {
-        const now = performance.now();
-        state.swingUntil = Math.max(state.swingUntil, now + SWING_ACTIVE_MS);
-        state.swingPower = Math.max(state.swingPower, Math.round(power));
-        state.displayPower = Math.max(state.displayPower, state.swingPower);
-      }
-
-      function handleRemoteAction() {
-        const now = performance.now();
-        if (now - state.lastRemoteActionAt < 350) {
-          return;
-        }
-        state.lastRemoteActionAt = now;
-        if (state.phase !== 'playing') {
-          startMode(state.mode);
-        }
-      }
-
-      function handleMessage(raw) {
-        let msg;
-        try {
-          msg = JSON.parse(raw);
-        } catch (err) {
-          return;
-        }
-        if (!msg || typeof msg !== 'object') {
-          return;
-        }
-        const now = performance.now();
-
-        if (msg.type === 'pin' || msg.type === 'room') {
-          if (msg.pin) {
-            state.pin = String(msg.pin);
-            hudPinEl.textContent = state.pin;
-            overlayPinEl.textContent = state.pin;
-          }
-          return;
-        }
-
-        if (msg.type === 'sensor_frame') {
-          state.controllerConnected = true;
-          state.lastSensorAt = now;
-          if (typeof msg.gamma === 'number') {
-            state.rawGamma = msg.gamma;
-          }
-          if (typeof msg.beta === 'number') {
-            state.rawBeta = msg.beta;
-          }
-
-          const relGamma = clamp(state.rawGamma - state.zeroGamma, -42, 42);
-          const relBeta = clamp(state.rawBeta - state.zeroBeta, -35, 35);
-
-          state.tiltGamma = relGamma;
-          state.tiltBeta = relBeta;
-          state.targetToolX = (relGamma / 42) * 3.8;
-          state.targetToolY = 1.65 - (relBeta / 35) * 1.45;
-
-          const held = Boolean(msg.actionHeld);
-          if (held && !state.actionHeld && state.phase !== 'playing') {
-            handleRemoteAction();
-          }
-          state.actionHeld = held;
-
-          const swingVal = typeof msg.swing === 'number' ? msg.swing : 0;
-          if (swingVal >= SWING_THRESHOLD) {
-            triggerSwing(swingVal);
-          } else if (state.actionHeld && swingVal >= SWING_THRESHOLD * 0.45) {
-            triggerSwing(Math.max(swingVal * 1.4, 14));
-          }
-        } else if (msg.type === 'swing') {
-          state.controllerConnected = true;
-          state.lastSensorAt = now;
-          const p = typeof msg.power === 'number' ? msg.power : (typeof msg.swing === 'number' ? msg.swing : 22);
-          triggerSwing(p);
-        } else if (msg.type === 'action' || msg.type === 'start' || msg.type === 'button') {
-          state.controllerConnected = true;
-          state.lastSensorAt = now;
-          handleRemoteAction();
-        } else if (msg.type === 'controller_status' || msg.type === 'status') {
-          state.controllerConnected = Boolean(msg.connected);
-          if (state.controllerConnected) {
-            state.lastSensorAt = now;
-          }
-        }
-      }
-
-      function connectWs() {
-        try {
-          ws = new WebSocket(getWsUrl());
-        } catch (err) {
-          scheduleReconnect();
-          return;
-        }
-        ws.addEventListener('open', function () {
-          if (reconnectTimer) {
-            clearTimeout(reconnectTimer);
-            reconnectTimer = null;
-          }
-          ws.send(JSON.stringify({ type: 'register_host', pin: state.pin }));
-        });
-        ws.addEventListener('message', function (e) {
-          handleMessage(e.data);
-        });
-        ws.addEventListener('close', function () {
-          state.controllerConnected = false;
-          scheduleReconnect();
-        });
-        ws.addEventListener('error', function () {
-          if (ws) {
-            ws.close();
-          }
-        });
-      }
-
-      function scheduleReconnect() {
-        if (reconnectTimer) {
-          return;
-        }
-        reconnectTimer = setTimeout(function () {
-          reconnectTimer = null;
-          connectWs();
-        }, 2000);
-      }
-
-      connectWs();
-
-      window.addEventListener('mousemove', function (e) {
-        const now = performance.now();
-        if (now - state.lastSensorAt > 400) {
-          const nx = (e.clientX / window.innerWidth) * 2 - 1;
-          const ny = (e.clientY / window.innerHeight) * 2 - 1;
-          state.targetToolX = nx * 3.8;
-          state.targetToolY = 1.65 - ny * 1.45;
-          state.tiltGamma = nx * 32;
-          state.tiltBeta = ny * 26;
-        }
-
-        const dt = Math.max((now - state.lastMouseTime) / 1000, 0.004);
-        const speed = Math.hypot(e.clientX - state.lastMouseX, e.clientY - state.lastMouseY) / dt;
-        if (speed > MOUSE_SWING_SPEED || (state.mouseDown && speed > 340)) {
-          triggerSwing(clamp(speed / 85, 12, 40));
-        }
-        state.lastMouseX = e.clientX;
-        state.lastMouseY = e.clientY;
-        state.lastMouseTime = now;
-      });
-
-      window.addEventListener('mousedown', function (e) {
-        if (e.button === 0) {
-          state.mouseDown = true;
-        }
-      });
-
-      window.addEventListener('mouseup', function (e) {
-        if (e.button === 0) {
-          state.mouseDown = false;
-        }
-      });
-
-      window.addEventListener('keydown', function (e) {
-        if (e.key === 'c' || e.key === 'C' || e.key === 'с' || e.key === 'С') {
-          calibrateController();
-        } else if (e.key === 'Escape' && state.phase !== 'hub') {
-          openHub();
-        }
-      });
-
-      window.addEventListener('resize', function () {
-        camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
-        renderer.setSize(window.innerWidth, window.innerHeight);
-      });
-
-      calibrateBtn.addEventListener('click', calibrateController);
-      menuBtn.addEventListener('click', openHub);
-      toHubBtn.addEventListener('click', openHub);
-      replayBtn.addEventListener('click', function () {
-        startMode(state.mode);
-      });
-
-      document.querySelectorAll('.mode-btn').forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          startMode(btn.getAttribute('data-mode'));
-        });
-      });
-
-      function clearPools() {
-        for (let i = 0; i < TARGET_POOL_SIZE; i++) {
-          const t = targetPool[i];
-          t.active = false;
-          t.ballMesh.visible = false;
-          t.bambooMesh.visible = false;
-          t.fruitMesh.visible = false;
-          t.shadowMesh.visible = false;
-        }
-        for (let i = 0; i < HALF_POOL_SIZE; i++) {
-          const h = halfPool[i];
-          h.active = false;
-          h.bambooMesh.visible = false;
-          h.fruitMesh.visible = false;
-        }
-      }
-
-      function openHub() {
-        state.phase = 'hub';
-        clearPools();
-        overlay.classList.remove('hidden');
-        hubView.classList.remove('hidden');
-        resultView.classList.add('hidden');
-        menuBtn.classList.add('hidden');
-        hitToastEl.classList.add('hidden');
-      }
-
-      function finishRound() {
-        state.phase = 'gameover';
-        resultTitle.textContent = state.mode === 'racket' ? 'ТЕННИС И МИШЕНИ' : 'РАЗРУБАНИЕ БАМБУКА';
-        finalScoreEl.textContent = String(state.score);
-        finalHitsEl.textContent = String(state.hits);
-        finalComboEl.textContent = 'x' + state.maxCombo;
-        overlay.classList.remove('hidden');
-        hubView.classList.add('hidden');
-        resultView.classList.remove('hidden');
-        hitToastEl.classList.add('hidden');
-      }
-
-      function startMode(mode) {
-        state.mode = mode;
-        state.phase = 'playing';
-        state.score = 0;
-        state.hits = 0;
-        state.combo = 1;
-        state.maxCombo = 1;
-        state.comboTimer = 0;
-        state.timeLeft = 60;
-        state.spawnTimer = 0.35;
-        clearPools();
-
-        racketTool.visible = mode === 'racket';
-        katanaTool.visible = mode === 'katana';
-
-        overlay.classList.add('hidden');
-        hubView.classList.add('hidden');
-        resultView.classList.add('hidden');
-        menuBtn.classList.remove('hidden');
-        spawnTarget();
-      }
-
-      function spawnTarget() {
-        let slot = null;
-        for (let i = 0; i < TARGET_POOL_SIZE; i++) {
-          if (!targetPool[i].active) {
-            slot = targetPool[i];
+      function updatePointer() {
+        p1Pointer.style.left = ptrX + 'px';
+        p1Pointer.style.top = ptrY + 'px';
+        for (let i = 0; i < tiles.length; i++) {
+          const r = tiles[i].getBoundingClientRect();
+          if (ptrX >= r.left && ptrX <= r.right && ptrY >= r.top && ptrY <= r.bottom) {
+            focusTile(i);
             break;
           }
         }
-        if (!slot) {
-          return;
-        }
-
-        slot.active = true;
-        slot.life = 0;
-        slot.deflectCooldown = 0;
-
-        if (state.mode === 'racket') {
-          slot.kind = Math.random() < 0.55 ? 'ball' : 'fruit';
-        } else {
-          slot.kind = Math.random() < 0.65 ? 'bamboo' : 'fruit';
-        }
-
-        slot.ballMesh.visible = slot.kind === 'ball';
-        slot.bambooMesh.visible = slot.kind === 'bamboo';
-        slot.fruitMesh.visible = slot.kind === 'fruit';
-        slot.shadowMesh.visible = true;
-
-        if (slot.kind === 'ball') {
-          slot.x = (Math.random() - 0.5) * 2.2;
-          slot.y = 1.8;
-          slot.z = -8.2;
-          slot.vx = ((Math.random() - 0.5) * 4.4 - slot.x) * 0.72;
-          slot.vy = 6.2 + Math.random() * 1.4;
-          slot.vz = 9.4;
-          slot.radius = 0.52;
-        } else {
-          slot.x = (Math.random() - 0.5) * 4.2;
-          slot.y = 0.4;
-          slot.z = 3.6 + (Math.random() - 0.5) * 0.6;
-          slot.vx = -slot.x * (0.25 + Math.random() * 0.2);
-          slot.vy = 7.4 + Math.random() * 1.8;
-          slot.vz = -0.3;
-          slot.radius = 0.56;
-        }
-
-        slot.rx = Math.random() * Math.PI;
-        slot.ry = Math.random() * Math.PI;
-        slot.vrx = (Math.random() - 0.5) * 4;
-        slot.vry = (Math.random() - 0.5) * 4;
       }
 
-      function spawnHalves(x, y, z, vx, vy, vz, isBamboo) {
-        for (let dir = -1; dir <= 1; dir += 2) {
-          let h = null;
-          for (let i = 0; i < HALF_POOL_SIZE; i++) {
-            if (!halfPool[i].active) {
-              h = halfPool[i];
-              break;
-            }
+      const client = WiiClient.create({
+        onStatus: function (online) {
+          statusDot.classList.toggle('online', online);
+        },
+        onSensor: function (frame) {
+          if (typeof frame.gamma === 'number') { rawGamma = frame.gamma; }
+          if (typeof frame.beta === 'number') { rawBeta = frame.beta; }
+          const rg = clamp(rawGamma - zeroGamma, -42, 42);
+          const rb = clamp(rawBeta - zeroBeta, -35, 35);
+          ptrX = ((rg + 42) / 84) * window.innerWidth;
+          ptrY = ((rb + 35) / 70) * window.innerHeight;
+          updatePointer();
+        },
+        onButton: function (btn, btnState) {
+          if (btnState === 'up') { return; }
+          if (btn === 'CALIBRATE') {
+            zeroGamma = rawGamma;
+            zeroBeta = rawBeta;
+            return;
           }
-          if (!h) {
-            continue;
+          if (btn === 'dpad_left' || btn === 'dpad_right' || btn === 'dpad_up' || btn === 'dpad_down') {
+            let idx = tiles.findIndex(function (t) { return t.classList.contains('focused'); });
+            if (idx < 0) { idx = 0; }
+            if (btn === 'dpad_right' || btn === 'dpad_down') { idx = (idx + 1) % tiles.length; }
+            else { idx = (idx - 1 + tiles.length) % tiles.length; }
+            focusTile(idx);
+            return;
           }
-          h.active = true;
-          h.isBamboo = isBamboo;
-          h.bambooMesh.visible = isBamboo;
-          h.fruitMesh.visible = !isBamboo;
-          h.x = x + dir * 0.18;
-          h.y = y + (dir > 0 ? 0.15 : -0.1);
-          h.z = z;
-          h.vx = vx + dir * 2.8;
-          h.vy = Math.max(vy, 2.5) + 1.5;
-          h.vz = vz;
-          h.rx = 0;
-          h.rz = dir > 0 ? 0 : Math.PI;
-          h.vrx = (Math.random() - 0.5) * 7;
-          h.vrz = dir * 6;
-          h.life = 0;
-          h.maxLife = 1.1;
-        }
-      }
-
-      function addScore(basePoints) {
-        const gained = basePoints * state.combo;
-        state.score += gained;
-        state.hits += 1;
-        state.comboTimer = 2.6;
-        state.combo = Math.min(state.combo + 1, 12);
-        if (state.combo > state.maxCombo) {
-          state.maxCombo = state.combo;
-        }
-        return gained;
-      }
-
-      function updateHud(now) {
-        if (state.controllerConnected && now - state.lastSensorAt > 4000) {
-          state.controllerConnected = false;
-        }
-        if (state.controllerConnected) {
-          statusDot.classList.add('online');
-          statusText.textContent = 'ПУЛЬТ ПОДКЛЮЧЕН';
-        } else {
-          statusDot.classList.remove('online');
-          statusText.textContent = 'МЫШЬ / ОЖИДАНИЕ ПУЛЬТА';
-        }
-
-        scoreValueEl.textContent = String(state.score);
-        comboValueEl.textContent = 'x' + state.combo;
-        timerValueEl.textContent = String(Math.ceil(state.timeLeft));
-        powerFillEl.style.width = clamp((state.displayPower / 35) * 100, 0, 100) + '%';
-        powerNumEl.textContent = String(Math.round(state.displayPower));
-
-        if (now >= state.toastUntil) {
-          hitToastEl.classList.add('hidden');
-        }
-      }
-
-      let lastTime = performance.now();
-
-      function tick(now) {
-        requestAnimationFrame(tick);
-        if (document.hidden) {
-          lastTime = now;
-          return;
-        }
-        if (now - lastTime < FRAME_INTERVAL) {
-          return;
-        }
-        const dt = Math.min((now - lastTime) / 1000, 0.05);
-        lastTime = now;
-
-        updateHud(now);
-
-        if (state.phase !== 'playing') {
-          return;
-        }
-
-        state.timeLeft = Math.max(0, state.timeLeft - dt);
-        if (state.timeLeft <= 0) {
-          finishRound();
-          return;
-        }
-
-        if (state.combo > 1) {
-          state.comboTimer -= dt;
-          if (state.comboTimer <= 0) {
-            state.combo = 1;
-          }
-        }
-
-        const lerp = 1 - Math.exp(-16 * dt);
-        state.toolX += (state.targetToolX - state.toolX) * lerp;
-        state.toolY += (state.targetToolY - state.toolY) * lerp;
-
-        const isSwinging = now < state.swingUntil;
-        state.displayPower = Math.max(0, state.displayPower - 28 * dt);
-        if (!isSwinging) {
-          state.swingPower = 0;
-        }
-
-        const activeTool = state.mode === 'racket' ? racketTool : katanaTool;
-        activeTool.position.set(state.toolX, state.toolY, 3.8);
-        const swingDip = isSwinging ? -0.65 : 0;
-        activeTool.rotation.set(
-          -0.25 + (state.tiltBeta / 40) * 0.55 + swingDip,
-          -(state.tiltGamma / 45) * 0.45,
-          -(state.tiltGamma / 45) * 0.85
-        );
-        activeTool.userData.swingRing.visible = isSwinging;
-
-        miiOpponent.position.x = Math.sin(now * 0.0018) * 1.4;
-        miiOpponent.userData.prop.rotation.z = Math.sin(now * 0.004) * 0.35;
-
-        state.spawnTimer -= dt;
-        if (state.spawnTimer <= 0) {
-          spawnTarget();
-          state.spawnTimer = 0.8 + Math.random() * 0.55;
-        }
-
-        for (let i = 0; i < TARGET_POOL_SIZE; i++) {
-          const t = targetPool[i];
-          if (!t.active) {
-            continue;
-          }
-          t.life += dt;
-          if (t.deflectCooldown > 0) {
-            t.deflectCooldown -= dt;
-          }
-
-          t.vy += GRAVITY * dt;
-          t.x += t.vx * dt;
-          t.y += t.vy * dt;
-          t.z += t.vz * dt;
-          t.rx += t.vrx * dt;
-          t.ry += t.vry * dt;
-
-          if (t.kind === 'ball' && t.y < 0.36 && t.vy < 0) {
-            t.y = 0.36;
-            t.vy = -t.vy * 0.72;
-          }
-
-          const activeMesh = t.kind === 'ball' ? t.ballMesh : (t.kind === 'bamboo' ? t.bambooMesh : t.fruitMesh);
-          activeMesh.position.set(t.x, t.y, t.z);
-          activeMesh.rotation.set(t.rx, t.ry, 0);
-
-          const shadowScale = clamp(1.1 - t.y * 0.1, 0.35, 1.1);
-          t.shadowMesh.position.set(t.x, 0.03, t.z);
-          t.shadowMesh.scale.set(shadowScale, shadowScale, 1);
-
-          if (isSwinging && t.deflectCooldown <= 0) {
-            const dx = t.x - state.toolX;
-            const dy = t.y - (state.toolY + 0.5);
-            const dz = t.z - 3.8;
-            const dist = Math.hypot(dx, dy, dz * 0.55);
-            if (dist < t.radius + 1.05) {
-              const pwr = state.swingPower > 0 ? state.swingPower : 16;
-              if (t.kind === 'ball') {
-                const gained = addScore(150);
-                t.vz = -12.5;
-                t.vy = 5.4;
-                t.vx = (miiOpponent.position.x - t.x) * 0.85;
-                t.deflectCooldown = 0.6;
-                showToast('ОТБИТО +' + gained + ' · СИЛА ' + pwr, '#2CA8E8');
-              } else {
-                const gained = addScore(100);
-                spawnHalves(t.x, t.y, t.z, t.vx, t.vy, t.vz, t.kind === 'bamboo');
-                t.active = false;
-                activeMesh.visible = false;
-                t.shadowMesh.visible = false;
-                showToast('РАЗРУБЛЕНО +' + gained + ' · СИЛА ' + pwr, '#FF9F1C');
+          if (btn === 'A') {
+            for (let i = 0; i < tiles.length; i++) {
+              if (tiles[i].classList.contains('focused')) {
+                client.navigateTo(tiles[i].getAttribute('data-href'));
+                return;
               }
-              sendHit();
-              continue;
             }
           }
-
-          if (t.y < -2 || t.z > 9 || t.z < -13 || t.life > 5.5) {
-            if (t.kind !== 'ball' || t.z > 6) {
-              state.combo = 1;
-            }
-            t.active = false;
-            activeMesh.visible = false;
-            t.shadowMesh.visible = false;
-          }
         }
+      });
 
-        for (let i = 0; i < HALF_POOL_SIZE; i++) {
-          const h = halfPool[i];
-          if (!h.active) {
-            continue;
-          }
-          h.life += dt;
-          h.vy += GRAVITY * dt;
-          h.x += h.vx * dt;
-          h.y += h.vy * dt;
-          h.z += h.vz * dt;
-          h.rx += h.vrx * dt;
-          h.rz += h.vrz * dt;
+      pinText.textContent = client.getPin();
+      calBtn.addEventListener('click', function () { zeroGamma = rawGamma; zeroBeta = rawBeta; });
+      joyBtn.addEventListener('click', function () { client.navigateTo('controller.html'); });
 
-          const mesh = h.isBamboo ? h.bambooMesh : h.fruitMesh;
-          mesh.position.set(h.x, h.y, h.z);
-          mesh.rotation.set(h.rx, 0, h.rz);
-
-          if (h.life >= h.maxLife || h.y < -1) {
-            h.active = false;
-            mesh.visible = false;
-          }
-        }
-
-        renderer.render(scene, camera);
+      for (let i = 0; i < tiles.length; i++) {
+        tiles[i].addEventListener('click', function () {
+          client.navigateTo(this.getAttribute('data-href'));
+        });
       }
 
-      renderer.render(scene, camera);
-      requestAnimationFrame(tick);
+      window.addEventListener('mousemove', function (e) {
+        if (!client.isConnected()) {
+          ptrX = e.clientX;
+          ptrY = e.clientY;
+          updatePointer();
+        }
+      });
     })();
   </script>
 </body>

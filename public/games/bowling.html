@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>БОУЛИНГ — WII SPORTS</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background-color: #87CEEB; color: #1B2430; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    #sceneCanvas { display: block; width: 100vw; height: 100vh; }
+    .hud { position: fixed; top: 0; left: 0; right: 0; padding: 16px 20px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; z-index: 10; }
+    .hud-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .wii-pill { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; background-color: #FFFFFF; border: 3px solid #2CA8E8; border-radius: 999px; font-size: 12px; font-weight: 800; }
+    .wii-btn { pointer-events: auto; padding: 8px 14px; background-color: #FFFFFF; border: 3px solid #2CA8E8; border-radius: 999px; font-size: 12px; font-weight: 800; color: #1B2430; cursor: pointer; }
+    .wii-btn:hover { background-color: #2CA8E8; color: #FFFFFF; }
+    .status-dot { width: 10px; height: 10px; border-radius: 50%; background-color: #FF4D6D; }
+    .status-dot.online { background-color: #2EC4B6; }
+    .score-pill { display: flex; gap: 16px; padding: 10px 18px; background-color: #FFFFFF; border: 3px solid #2CA8E8; border-radius: 20px; }
+    .stat-block { display: flex; flex-direction: column; align-items: center; }
+    .stat-label { font-size: 10px; font-weight: 800; color: #6B7A8C; text-transform: uppercase; }
+    .stat-num { font-size: 22px; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .stat-num.accent { color: #2CA8E8; }
+    .hold-badge { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); padding: 10px 22px; background-color: #FFFFFF; border: 3px solid #2CA8E8; border-radius: 999px; font-size: 13px; font-weight: 900; z-index: 12; pointer-events: none; }
+    .hold-badge.armed { border-color: #FF9F1C; color: #FF9F1C; }
+    .overlay { position: fixed; inset: 0; background-color: rgba(135, 206, 235, 0.72); display: flex; align-items: center; justify-content: center; z-index: 20; padding: 20px; }
+    .overlay.hidden { display: none; }
+    .card { width: 100%; max-width: 440px; background-color: #FFFFFF; border: 4px solid #2CA8E8; border-radius: 28px; padding: 28px; display: flex; flex-direction: column; gap: 18px; text-align: center; }
+    .tag { align-self: center; padding: 4px 12px; background-color: #2CA8E8; color: #FFFFFF; border-radius: 999px; font-size: 11px; font-weight: 900; text-transform: uppercase; }
+    .title { font-size: 26px; font-weight: 900; }
+    .desc { font-size: 14px; color: #526173; line-height: 1.45; }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .primary-btn { padding: 14px; background-color: #2CA8E8; color: #FFFFFF; border: 3px solid #2CA8E8; border-radius: 999px; font-size: 14px; font-weight: 900; cursor: pointer; }
+    .secondary-btn { padding: 14px; background-color: #FFFFFF; color: #1B2430; border: 3px solid #CBD5E1; border-radius: 999px; font-size: 14px; font-weight: 900; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <canvas id="sceneCanvas"></canvas>
+
+  <div class="hud">
+    <div class="hud-row">
+      <div class="wii-pill">
+        <span id="statusDot" class="status-dot"></span>
+        <span id="statusText">МЫШЬ</span>
+      </div>
+      <div class="wii-pill">PIN: <span id="pinVal" style="color:#2CA8E8;">0000</span></div>
+      <button id="homeBtn" class="wii-btn" type="button">HOME</button>
+      <button id="calBtn" class="wii-btn" type="button">КАЛИБР. (C)</button>
+    </div>
+
+    <div class="score-pill">
+      <div class="stat-block"><span class="stat-label">СЧЁТ</span><span id="scoreVal" class="stat-num accent">0</span></div>
+      <div class="stat-block"><span class="stat-label">ФРЕЙМ</span><span id="frameVal" class="stat-num">1/5</span></div>
+      <div class="stat-block"><span class="stat-label">КЕГЛИ</span><span id="pinsVal" class="stat-num">10</span></div>
+    </div>
+  </div>
+
+  <div id="holdBadge" class="hold-badge">ЗАЖМИТЕ B (ИЛИ ЛКМ), ВЗМАХНИТЕ И ОТПУСТИТЕ</div>
+
+  <div id="overlay" class="overlay">
+    <div class="card">
+      <span class="tag">WII SPORTS</span>
+      <h1 id="cardTitle" class="title">БОУЛИНГ</h1>
+      <p id="cardDesc" class="desc">Прицельтесь наклоном пульта. Зажмите кнопку B (или ЛКМ), сделайте взмах и отпустите B для броска шара.</p>
+      <div class="btn-row">
+        <button id="startBtn" class="primary-btn" type="button">СТАРТ (A)</button>
+        <button id="menuBtn" class="secondary-btn" type="button">В МЕНЮ</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script src="../js/wii-client.js"></script>
+  <script src="../js/wii-toon.js"></script>
+  <script>
+    (function () {
+      const canvas = document.getElementById('sceneCanvas');
+      const statusDot = document.getElementById('statusDot');
+      const statusText = document.getElementById('statusText');
+      const pinVal = document.getElementById('pinVal');
+      const homeBtn = document.getElementById('homeBtn');
+      const calBtn = document.getElementById('calBtn');
+      const scoreVal = document.getElementById('scoreVal');
+      const frameVal = document.getElementById('frameVal');
+      const pinsVal = document.getElementById('pinsVal');
+      const holdBadge = document.getElementById('holdBadge');
+      const overlay = document.getElementById('overlay');
+      const cardTitle = document.getElementById('cardTitle');
+      const cardDesc = document.getElementById('cardDesc');
+      const startBtn = document.getElementById('startBtn');
+      const menuBtn = document.getElementById('menuBtn');
+
+      const FRAME_INTERVAL = 1000 / 60;
+
+      const setup = WiiToon.createSetup(canvas);
+      const renderer = setup.renderer;
+      const scene = setup.scene;
+      const camera = setup.camera;
+      camera.position.set(0, 3.2, 8.8);
+      camera.lookAt(0, 0.8, -6);
+
+      const matWood = WiiToon.toonMat(0xF3D098);
+      const matGutter = WiiToon.toonMat(0x334155);
+      const matFloor = WiiToon.toonMat(0x58C952);
+      const matBall = WiiToon.toonMat(0x2CA8E8);
+      const matPin = WiiToon.toonMat(0xFFFFFF);
+      const matStripe = WiiToon.toonMat(0xFF4D6D);
+
+      const ground = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), matFloor);
+      ground.rotation.x = -Math.PI * 0.5;
+      scene.add(ground);
+
+      const lane = WiiToon.addWithOutline(scene, new THREE.BoxGeometry(3.4, 0.08, 20), matWood, 1.01);
+      lane.position.set(0, 0.04, -5);
+
+      const gutterGeo = new THREE.BoxGeometry(0.45, 0.06, 20);
+      const gutterL = new THREE.Mesh(gutterGeo, matGutter);
+      gutterL.position.set(-1.95, 0.02, -5);
+      scene.add(gutterL);
+      const gutterR = new THREE.Mesh(gutterGeo, matGutter);
+      gutterR.position.set(1.95, 0.02, -5);
+      scene.add(gutterR);
+
+      scene.add(WiiToon.createTree(-8, -14, 1.1));
+      scene.add(WiiToon.createTree(8, -14, 1.15));
+
+      const ballGroup = new THREE.Group();
+      WiiToon.addWithOutline(ballGroup, new THREE.SphereGeometry(0.38, 28, 22), matBall, 1.06);
+      const ballShadow = WiiToon.createBlobShadow(0.95);
+      scene.add(ballGroup);
+      scene.add(ballShadow);
+
+      const pinPoints = [
+        new THREE.Vector2(0.01, 0),
+        new THREE.Vector2(0.14, 0),
+        new THREE.Vector2(0.19, 0.28),
+        new THREE.Vector2(0.11, 0.56),
+        new THREE.Vector2(0.14, 0.74),
+        new THREE.Vector2(0.01, 0.86)
+      ];
+      const pinGeo = new THREE.LatheGeometry(pinPoints, 24);
+      const ringGeo = new THREE.TorusGeometry(0.115, 0.022, 8, 24);
+
+      const pins = [];
+      const rows = 4;
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c <= r; c++) {
+          const g = new THREE.Group();
+          WiiToon.addWithOutline(g, pinGeo, matPin, 1.07);
+          const stripe = new THREE.Mesh(ringGeo, matStripe);
+          stripe.rotation.x = Math.PI * 0.5;
+          stripe.position.y = 0.56;
+          g.add(stripe);
+          const sh = WiiToon.createBlobShadow(0.48);
+          scene.add(g);
+          scene.add(sh);
+          pins.push({
+            mesh: g,
+            shadow: sh,
+            homeX: (c - r * 0.5) * 0.56,
+            homeZ: -11.5 - r * 0.56,
+            x: 0, y: 0.08, z: 0,
+            vx: 0, vy: 0, vz: 0,
+            rx: 0, rz: 0,
+            down: false
+          });
+        }
+      }
+
+      const state = {
+        playing: false,
+        score: 0,
+        frame: 1,
+        ballInFlight: false,
+        bHeld: false,
+        peakSwing: 14,
+        aimX: 0,
+        bx: 0, by: 0.46, bz: 4.2,
+        bvx: 0, bvz: 0,
+        settleTimer: 0,
+        rawGamma: 0,
+        zeroGamma: 0,
+        lastMouseX: window.innerWidth * 0.5,
+        lastMouseTime: performance.now()
+      };
+
+      function clamp(v, min, max) { return v < min ? min : (v > max ? max : v); }
+
+      function resetPins() {
+        for (let i = 0; i < pins.length; i++) {
+          const p = pins[i];
+          p.x = p.homeX;
+          p.y = 0.08;
+          p.z = p.homeZ;
+          p.vx = 0;
+          p.vy = 0;
+          p.vz = 0;
+          p.rx = 0;
+          p.rz = 0;
+          p.down = false;
+          p.mesh.position.set(p.x, p.y, p.z);
+          p.mesh.rotation.set(0, 0, 0);
+          p.shadow.position.set(p.x, 0.09, p.z);
+        }
+      }
+
+      function resetBall() {
+        state.ballInFlight = false;
+        state.settleTimer = 0;
+        state.bx = state.aimX;
+        state.by = 0.46;
+        state.bz = 4.2;
+        state.bvx = 0;
+        state.bvz = 0;
+        state.peakSwing = 14;
+      }
+
+      function launchBall() {
+        if (!state.playing || state.ballInFlight) { return; }
+        state.ballInFlight = true;
+        const speed = clamp(state.peakSwing * 0.72, 10, 22);
+        state.bvz = -speed;
+        state.bvx = (state.aimX - state.bx) * 0.5;
+        state.settleTimer = 0;
+        holdBadge.textContent = 'ШАР КАТИТСЯ...';
+        holdBadge.classList.remove('armed');
+      }
+
+      const client = WiiClient.create({
+        onStatus: function (online) {
+          statusDot.classList.toggle('online', online);
+          statusText.textContent = online ? 'ПУЛЬТ ПОДКЛЮЧЕН' : 'МЫШЬ';
+        },
+        onSensor: function (frame) {
+          if (typeof frame.gamma === 'number') { state.rawGamma = frame.gamma; }
+          const rg = clamp(state.rawGamma - state.zeroGamma, -38, 38);
+          if (!state.ballInFlight) {
+            state.aimX = (rg / 38) * 1.45;
+          }
+          if (state.bHeld && typeof frame.swing === 'number' && frame.swing > state.peakSwing) {
+            state.peakSwing = frame.swing;
+          }
+        },
+        onSwing: function (pwr) {
+          if (state.bHeld && pwr > state.peakSwing) {
+            state.peakSwing = pwr;
+          }
+        },
+        onButton: function (btn, btnState) {
+          if (btn === 'HOME' && btnState === 'down') {
+            client.navigateTo('../index.html');
+            return;
+          }
+          if (btn === 'CALIBRATE' && btnState === 'down') {
+            state.zeroGamma = state.rawGamma;
+            return;
+          }
+          if (btn === 'A' && btnState === 'down' && !state.playing) {
+            startGame();
+            return;
+          }
+          if (btn === 'B') {
+            if (btnState === 'down' && !state.ballInFlight && state.playing) {
+              state.bHeld = true;
+              state.peakSwing = 14;
+              holdBadge.textContent = 'ЗАМАХ! ОТПУСТИТЕ B ДЛЯ БРОСКА';
+              holdBadge.classList.add('armed');
+            } else if (btnState === 'up' && state.bHeld) {
+              state.bHeld = false;
+              launchBall();
+            }
+          }
+        }
+      });
+
+      pinVal.textContent = client.getPin();
+      homeBtn.addEventListener('click', function () { client.navigateTo('../index.html'); });
+      menuBtn.addEventListener('click', function () { client.navigateTo('../index.html'); });
+      calBtn.addEventListener('click', function () { state.zeroGamma = state.rawGamma; });
+      startBtn.addEventListener('click', startGame);
+
+      window.addEventListener('mousemove', function (e) {
+        if (!client.isConnected() && !state.ballInFlight) {
+          const nx = (e.clientX / window.innerWidth) * 2 - 1;
+          state.aimX = clamp(nx * 1.45, -1.45, 1.45);
+        }
+        const now = performance.now();
+        const dt = Math.max((now - state.lastMouseTime) / 1000, 0.004);
+        const speed = Math.abs(e.clientX - state.lastMouseX) / dt;
+        if (state.bHeld && speed > 400) {
+          state.peakSwing = Math.max(state.peakSwing, clamp(speed / 60, 14, 28));
+        }
+        state.lastMouseX = e.clientX;
+        state.lastMouseTime = now;
+      });
+
+      window.addEventListener('mousedown', function () {
+        if (state.playing && !state.ballInFlight) {
+          state.bHeld = true;
+          state.peakSwing = 16;
+          holdBadge.textContent = 'ЗАМАХ! ОТПУСТИТЕ ДЛЯ БРОСКА';
+          holdBadge.classList.add('armed');
+        }
+      });
+      window.addEventListener('mouseup', function () {
+        if (state.bHeld) {
+          state.bHeld = false;
+          launchBall();
+        }
+      });
+
+      window.addEventListener('resize', function () {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      function startGame() {
+        state.playing = true;
+        state.score = 0;
+        state.frame = 1;
+        resetPins();
+        resetBall();
+        holdBadge.textContent = 'ЗАЖМИТЕ B (ИЛИ ЛКМ), ВЗМАХНИТЕ И ОТПУСТИТЕ';
+        overlay.classList.add('hidden');
+      }
+
+      function finishFrame() {
+        let downCount = 0;
+        for (let i = 0; i < pins.length; i++) {
+          if (pins[i].down) { downCount++; }
+        }
+        state.score += downCount * 10;
+        if (state.frame >= 5) {
+          state.playing = false;
+          cardTitle.textContent = 'ИТОГ: ' + state.score + ' ОЧКОВ';
+          cardDesc.textContent = 'Сбито в последнем фрейме: ' + downCount + ' из 10.';
+          overlay.classList.remove('hidden');
+          return;
+        }
+        state.frame += 1;
+        resetPins();
+        resetBall();
+        holdBadge.textContent = 'ЗАЖМИТЕ B (ИЛИ ЛКМ), ВЗМАХНИТЕ И ОТПУСТИТЕ';
+      }
+
+      let lastTime = performance.now();
+      function tick(now) {
+        requestAnimationFrame(tick);
+        if (document.hidden || !state.playing) {
+          lastTime = now;
+          return;
+        }
+        if (now - lastTime < FRAME_INTERVAL) {
+          return;
+        }
+        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+
+        if (!state.ballInFlight) {
+          state.bx += (state.aimX - state.bx) * (1 - Math.exp(-12 * dt));
+          state.bz = state.bHeld ? 4.7 : 4.2;
+        } else {
+          state.bx += state.bvx * dt;
+          state.bz += state.bvz * dt;
+          ballGroup.rotation.x += state.bvz * dt * 2.2;
+
+          if (Math.abs(state.bx) > 1.7) {
+            state.bx = clamp(state.bx, -1.95, 1.95);
+            state.bvx = 0;
+          }
+
+          for (let i = 0; i < pins.length; i++) {
+            const p = pins[i];
+            const dist = Math.hypot(state.bx - p.x, state.bz - p.z);
+            if (!p.down && dist < 0.56) {
+              p.down = true;
+              p.vx = (p.x - state.bx) * 8 + state.bvx * 0.4;
+              p.vz = state.bvz * 0.55;
+              p.vy = 2.4;
+              client.sendHit();
+            }
+          }
+
+          for (let i = 0; i < pins.length; i++) {
+            const p = pins[i];
+            if (!p.down) { continue; }
+            for (let j = 0; j < pins.length; j++) {
+              if (i === j || pins[j].down) { continue; }
+              const o = pins[j];
+              if (Math.hypot(p.x - o.x, p.z - o.z) < 0.48) {
+                o.down = true;
+                o.vx = (o.x - p.x) * 6;
+                o.vz = p.vz * 0.8 - 2;
+                o.vy = 1.8;
+              }
+            }
+          }
+
+          state.settleTimer += dt;
+          if (state.bz < -16 || state.settleTimer > 3.2) {
+            finishFrame();
+          }
+        }
+
+        let standing = 0;
+        for (let i = 0; i < pins.length; i++) {
+          const p = pins[i];
+          if (p.down) {
+            p.vy -= 14 * dt;
+            p.x += p.vx * dt;
+            p.y = Math.max(0.14, p.y + p.vy * dt);
+            p.z += p.vz * dt;
+            p.rx = Math.min(Math.PI * 0.5, p.rx + 8 * dt);
+            p.rz += p.vx * dt * 0.6;
+            p.mesh.position.set(p.x, p.y, p.z);
+            p.mesh.rotation.set(p.rx, 0, p.rz);
+            p.shadow.position.set(p.x, 0.09, p.z);
+          } else {
+            standing++;
+          }
+        }
+
+        ballGroup.position.set(state.bx, state.by, state.bz);
+        ballShadow.position.set(state.bx, 0.09, state.bz);
+
+        scoreVal.textContent = String(state.score);
+        frameVal.textContent = state.frame + '/5';
+        pinsVal.textContent = String(standing);
+
+        renderer.render(scene, camera);
+      }
+
+      resetPins();
+      resetBall();
+      renderer.render(scene, camera);
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

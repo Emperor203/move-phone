@@ -124,8 +124,18 @@
       net.rotation.z = Math.PI * 0.5;
       net.position.set(0, 0.65, -3);
 
-      scene.add(WiiToon.createTree(-10, -15, 1.15));
-      scene.add(WiiToon.createTree(10, -14, 1.2));
+      const matStand = WiiToon.toonMat(0xE2E8F0);
+      const matBanner = WiiToon.toonMat(0xFF9F1C);
+      const standGeo = new THREE.CapsuleGeometry(0.65, 14, 8, 16);
+      const standL = WiiToon.addWithOutline(scene, standGeo, matStand, 1.03);
+      standL.rotation.x = Math.PI * 0.5;
+      standL.position.set(-7.6, 0.65, -3);
+      const standR = WiiToon.addWithOutline(scene, standGeo, matStand, 1.03);
+      standR.rotation.x = Math.PI * 0.5;
+      standR.position.set(7.6, 0.65, -3);
+      const backWall = WiiToon.addWithOutline(scene, new THREE.CapsuleGeometry(0.8, 13, 8, 16), matBanner, 1.03);
+      backWall.rotation.z = Math.PI * 0.5;
+      backWall.position.set(0, 0.8, -13.5);
 
       const miiBot = WiiToon.createMii(0xFF4D6D, true);
       miiBot.position.set(0, 0, -9.2);

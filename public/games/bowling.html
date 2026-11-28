@@ -101,7 +101,10 @@
 
       const matWood = WiiToon.toonMat(0xF3D098);
       const matGutter = WiiToon.toonMat(0x334155);
-      const matFloor = WiiToon.toonMat(0x58C952);
+      const matFloor = WiiToon.toonMat(0x1E293B);
+      const matSideLane = WiiToon.toonMat(0xD8B480);
+      const matArch = WiiToon.toonMat(0x38BDF8);
+      const matNeon = WiiToon.toonMat(0xFF9F1C);
       const matBall = WiiToon.toonMat(0x2CA8E8);
       const matPin = WiiToon.toonMat(0xFFFFFF);
       const matStripe = WiiToon.toonMat(0xFF4D6D);
@@ -121,8 +124,26 @@
       gutterR.position.set(1.95, 0.02, -5);
       scene.add(gutterR);
 
-      scene.add(WiiToon.createTree(-8, -14, 1.1));
-      scene.add(WiiToon.createTree(8, -14, 1.15));
+      scene.background = new THREE.Color(0x1E293B);
+      scene.fog = new THREE.Fog(0x1E293B, 22, 55);
+
+      const sideLaneGeo = new THREE.BoxGeometry(3.2, 0.06, 20);
+      const sideL = new THREE.Mesh(sideLaneGeo, matSideLane);
+      sideL.position.set(-4.3, 0.02, -5);
+      scene.add(sideL);
+      const sideR = new THREE.Mesh(sideLaneGeo, matSideLane);
+      sideR.position.set(4.3, 0.02, -5);
+      scene.add(sideR);
+
+      const hood = WiiToon.addWithOutline(scene, new THREE.CapsuleGeometry(0.65, 3.6, 8, 16), matArch, 1.04);
+      hood.rotation.z = Math.PI * 0.5;
+      hood.position.set(0, 2.1, -13.6);
+
+      const pillarGeo = new THREE.CapsuleGeometry(0.24, 2.2, 8, 14);
+      const pL = WiiToon.addWithOutline(scene, pillarGeo, matNeon, 1.05);
+      pL.position.set(-2.1, 1.1, -13.6);
+      const pR = WiiToon.addWithOutline(scene, pillarGeo, matNeon, 1.05);
+      pR.position.set(2.1, 1.1, -13.6);
 
       const ballGroup = new THREE.Group();
       WiiToon.addWithOutline(ballGroup, new THREE.SphereGeometry(0.38, 28, 22), matBall, 1.06);

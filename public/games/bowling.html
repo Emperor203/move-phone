@@ -105,6 +105,11 @@
       const matSideLane = WiiToon.toonMat(0xD8B480);
       const matArch = WiiToon.toonMat(0x38BDF8);
       const matNeon = WiiToon.toonMat(0xFF9F1C);
+      const matWall = WiiToon.toonMat(0x273549);
+      const matRed = WiiToon.toonMat(0xFF4D6D);
+      const matGold = WiiToon.toonMat(0xFFD23F);
+      const matWhite = WiiToon.toonMat(0xFFFFFF);
+      const matSeat = WiiToon.toonMat(0x0284C7);
       const matBall = WiiToon.toonMat(0x2CA8E8);
       const matPin = WiiToon.toonMat(0xFFFFFF);
       const matStripe = WiiToon.toonMat(0xFF4D6D);
@@ -145,8 +150,79 @@
       const pR = WiiToon.addWithOutline(scene, pillarGeo, matNeon, 1.05);
       pR.position.set(2.1, 1.1, -13.6);
 
+      const foulLine = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.09, 0.14), matRed);
+      foulLine.position.set(0, 0.05, 3.1);
+      scene.add(foulLine);
+
+      const arrowGeo = new THREE.ConeGeometry(0.11, 0.35, 12);
+      for (let a = -3; a <= 3; a++) {
+        const arr = new THREE.Mesh(arrowGeo, matNeon);
+        arr.rotation.x = -Math.PI * 0.5;
+        arr.scale.set(1, 1, 0.2);
+        arr.position.set(a * 0.42, 0.09, -1.8 + Math.abs(a) * 0.25);
+        scene.add(arr);
+      }
+
+      const wallGeo = new THREE.BoxGeometry(0.4, 5.5, 24);
+      const wallL = new THREE.Mesh(wallGeo, matWall);
+      wallL.position.set(-7.0, 2.75, -5);
+      scene.add(wallL);
+      const wallR = new THREE.Mesh(wallGeo, matWall);
+      wallR.position.set(7.0, 2.75, -5);
+      scene.add(wallR);
+
+      const stripGeo = new THREE.CapsuleGeometry(0.08, 22, 6, 12);
+      const stripL = new THREE.Mesh(stripGeo, matArch);
+      stripL.rotation.x = Math.PI * 0.5;
+      stripL.position.set(-6.75, 2.6, -5);
+      scene.add(stripL);
+      const stripR = new THREE.Mesh(stripGeo, matArch);
+      stripR.rotation.x = Math.PI * 0.5;
+      stripR.position.set(6.75, 2.6, -5);
+      scene.add(stripR);
+
+      const tvFrame = WiiToon.addWithOutline(scene, new THREE.BoxGeometry(3.2, 1.25, 0.25), matWall, 1.04);
+      tvFrame.position.set(0, 3.6, -13.4);
+      const tvScreen = new THREE.Mesh(new THREE.BoxGeometry(2.85, 0.92, 0.28), matArch);
+      tvScreen.position.set(0, 3.6, -13.38);
+      scene.add(tvScreen);
+      const tvBar = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.18, 0.3), matWhite);
+      tvBar.position.set(0, 3.72, -13.36);
+      scene.add(tvBar);
+
+      const rack = WiiToon.addWithOutline(scene, new THREE.CapsuleGeometry(0.16, 1.6, 8, 14), matGutter, 1.06);
+      rack.rotation.x = Math.PI * 0.5;
+      rack.position.set(-2.35, 0.32, 4.1);
+      const spareA = WiiToon.addWithOutline(scene, new THREE.SphereGeometry(0.32, 20, 16), matRed, 1.06);
+      spareA.position.set(-2.35, 0.66, 3.6);
+      const spareB = WiiToon.addWithOutline(scene, new THREE.SphereGeometry(0.32, 20, 16), matGold, 1.06);
+      spareB.position.set(-2.35, 0.66, 4.4);
+
+      const benchGeo = new THREE.CapsuleGeometry(0.35, 1.8, 8, 14);
+      const benchL = WiiToon.addWithOutline(scene, benchGeo, matSeat, 1.05);
+      benchL.rotation.z = Math.PI * 0.5;
+      benchL.position.set(-4.3, 0.38, 4.2);
+      const benchR = WiiToon.addWithOutline(scene, benchGeo, matSeat, 1.05);
+      benchR.rotation.z = Math.PI * 0.5;
+      benchR.position.set(4.3, 0.38, 4.2);
+
+      const aimGuide = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.4, 12), matNeon);
+      aimGuide.rotation.x = Math.PI * 0.5;
+      aimGuide.position.set(0, 0.12, 2.6);
+      scene.add(aimGuide);
+
       const ballGroup = new THREE.Group();
       WiiToon.addWithOutline(ballGroup, new THREE.SphereGeometry(0.38, 28, 22), matBall, 1.06);
+      const holeGeo = new THREE.SphereGeometry(0.05, 10, 8);
+      const hole1 = new THREE.Mesh(holeGeo, matGutter);
+      hole1.position.set(-0.07, 0.35, 0.06);
+      ballGroup.add(hole1);
+      const hole2 = new THREE.Mesh(holeGeo, matGutter);
+      hole2.position.set(0.07, 0.35, 0.06);
+      ballGroup.add(hole2);
+      const hole3 = new THREE.Mesh(holeGeo, matGutter);
+      hole3.position.set(0, 0.36, -0.08);
+      ballGroup.add(hole3);
       const ballShadow = WiiToon.createBlobShadow(0.95);
       scene.add(ballGroup);
       scene.add(ballShadow);
@@ -237,6 +313,7 @@
         state.bvx = 0;
         state.bvz = 0;
         state.peakSwing = 14;
+        ballGroup.rotation.set(0, 0, 0);
       }
 
       function launchBall() {
@@ -385,7 +462,10 @@
         if (!state.ballInFlight) {
           state.bx += (state.aimX - state.bx) * (1 - Math.exp(-12 * dt));
           state.bz = state.bHeld ? 4.7 : 4.2;
+          aimGuide.visible = true;
+          aimGuide.position.x = state.bx;
         } else {
+          aimGuide.visible = false;
           state.bx += state.bvx * dt;
           state.bz += state.bvz * dt;
           ballGroup.rotation.x += state.bvz * dt * 2.2;

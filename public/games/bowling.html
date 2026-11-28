@@ -99,20 +99,28 @@
       camera.position.set(0, 3.2, 8.8);
       camera.lookAt(0, 0.8, -6);
 
-      const matWood = WiiToon.toonMat(0xF3D098);
-      const matGutter = WiiToon.toonMat(0x334155);
-      const matFloor = WiiToon.toonMat(0x1E293B);
-      const matSideLane = WiiToon.toonMat(0xD8B480);
+      const matWood = WiiToon.toonMat(0xD49A62);
+      const matGutter = WiiToon.toonMat(0x475569);
+      const matFloor = WiiToon.toonMat(0x9A6338);
+      const matSideLane = WiiToon.toonMat(0xC28750);
       const matArch = WiiToon.toonMat(0x38BDF8);
       const matNeon = WiiToon.toonMat(0xFF9F1C);
-      const matWall = WiiToon.toonMat(0x273549);
+      const matPink = WiiToon.toonMat(0xEC4899);
+      const matWall = WiiToon.toonMat(0xE8D8C4);
+      const matCeiling = WiiToon.toonMat(0xF5EFE6);
       const matRed = WiiToon.toonMat(0xFF4D6D);
       const matGold = WiiToon.toonMat(0xFFD23F);
       const matWhite = WiiToon.toonMat(0xFFFFFF);
-      const matSeat = WiiToon.toonMat(0x0284C7);
+      const matSeat = WiiToon.toonMat(0x8A5230);
+      const matPot = WiiToon.toonMat(0xC97A4B);
+      const matLeaf = WiiToon.toonMat(0x3BB24A);
+      const matDark = WiiToon.toonMat(0x1E293B);
       const matBall = WiiToon.toonMat(0x2CA8E8);
       const matPin = WiiToon.toonMat(0xFFFFFF);
       const matStripe = WiiToon.toonMat(0xFF4D6D);
+
+      scene.background = new THREE.Color(0xE8D8C4);
+      scene.fog = new THREE.Fog(0xE8D8C4, 24, 58);
 
       const ground = new THREE.Mesh(new THREE.PlaneGeometry(140, 140), matFloor);
       ground.rotation.x = -Math.PI * 0.5;
@@ -140,15 +148,42 @@
       sideR.position.set(4.3, 0.02, -5);
       scene.add(sideR);
 
-      const hood = WiiToon.addWithOutline(scene, new THREE.CapsuleGeometry(0.65, 3.6, 8, 16), matArch, 1.04);
+      const hood = WiiToon.addWithOutline(scene, new THREE.CapsuleGeometry(0.65, 3.6, 8, 16), matDark, 1.04);
       hood.rotation.z = Math.PI * 0.5;
-      hood.position.set(0, 2.1, -13.6);
+      hood.position.set(0, 1.75, -13.4);
 
-      const pillarGeo = new THREE.CapsuleGeometry(0.24, 2.2, 8, 14);
-      const pL = WiiToon.addWithOutline(scene, pillarGeo, matNeon, 1.05);
-      pL.position.set(-2.1, 1.1, -13.6);
-      const pR = WiiToon.addWithOutline(scene, pillarGeo, matNeon, 1.05);
-      pR.position.set(2.1, 1.1, -13.6);
+      const hoodTrim = new THREE.Mesh(new THREE.CapsuleGeometry(0.08, 3.7, 6, 12), matGold);
+      hoodTrim.rotation.z = Math.PI * 0.5;
+      hoodTrim.position.set(0, 1.75, -12.75);
+      scene.add(hoodTrim);
+
+      const backWall = new THREE.Mesh(new THREE.BoxGeometry(20, 7, 0.4), matWall);
+      backWall.position.set(0, 3.5, -16.5);
+      scene.add(backWall);
+
+      const ceiling = new THREE.Mesh(new THREE.BoxGeometry(20, 0.3, 26), matCeiling);
+      ceiling.position.set(0, 6.8, -5);
+      scene.add(ceiling);
+
+      const skylight = new THREE.Mesh(new THREE.BoxGeometry(5.5, 0.35, 8.5), matArch);
+      skylight.position.set(0, 6.72, -3);
+      scene.add(skylight);
+
+      const neonSign = WiiToon.addWithOutline(scene, new THREE.CapsuleGeometry(0.18, 3.2, 6, 12), matPink, 1.06);
+      neonSign.rotation.z = Math.PI * 0.5;
+      neonSign.position.set(2.8, 3.6, -16.2);
+
+      const tvFrameA = WiiToon.addWithOutline(scene, new THREE.BoxGeometry(2.1, 1.1, 0.2), matDark, 1.04);
+      tvFrameA.position.set(-1.2, 4.3, -12.2);
+      const tvScreenA = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.85, 0.24), matArch);
+      tvScreenA.position.set(-1.2, 4.3, -12.18);
+      scene.add(tvScreenA);
+
+      const tvFrameB = WiiToon.addWithOutline(scene, new THREE.BoxGeometry(2.1, 1.1, 0.2), matDark, 1.04);
+      tvFrameB.position.set(1.2, 4.3, -12.2);
+      const tvScreenB = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.85, 0.24), matNeon);
+      tvScreenB.position.set(1.2, 4.3, -12.18);
+      scene.add(tvScreenB);
 
       const foulLine = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.09, 0.14), matRed);
       foulLine.position.set(0, 0.05, 3.1);
@@ -163,48 +198,62 @@
         scene.add(arr);
       }
 
-      const wallGeo = new THREE.BoxGeometry(0.4, 5.5, 24);
+      const wallGeo = new THREE.BoxGeometry(0.4, 7.0, 26);
       const wallL = new THREE.Mesh(wallGeo, matWall);
-      wallL.position.set(-7.0, 2.75, -5);
+      wallL.position.set(-7.6, 3.5, -5);
       scene.add(wallL);
       const wallR = new THREE.Mesh(wallGeo, matWall);
-      wallR.position.set(7.0, 2.75, -5);
+      wallR.position.set(7.6, 3.5, -5);
       scene.add(wallR);
 
-      const stripGeo = new THREE.CapsuleGeometry(0.08, 22, 6, 12);
-      const stripL = new THREE.Mesh(stripGeo, matArch);
-      stripL.rotation.x = Math.PI * 0.5;
-      stripL.position.set(-6.75, 2.6, -5);
-      scene.add(stripL);
-      const stripR = new THREE.Mesh(stripGeo, matArch);
-      stripR.rotation.x = Math.PI * 0.5;
-      stripR.position.set(6.75, 2.6, -5);
-      scene.add(stripR);
+      const barDesk = WiiToon.addWithOutline(scene, new THREE.BoxGeometry(4.2, 1.2, 1.2), matSeat, 1.03);
+      barDesk.position.set(-4.6, 0.6, -13.5);
+      const lampGeo = new THREE.SphereGeometry(0.22, 14, 10);
+      for (let l = 0; l < 3; l++) {
+        const lamp = new THREE.Mesh(lampGeo, matGold);
+        lamp.position.set(-5.8 + l * 1.2, 3.1, -13.5);
+        scene.add(lamp);
+      }
 
-      const tvFrame = WiiToon.addWithOutline(scene, new THREE.BoxGeometry(3.2, 1.25, 0.25), matWall, 1.04);
-      tvFrame.position.set(0, 3.6, -13.4);
-      const tvScreen = new THREE.Mesh(new THREE.BoxGeometry(2.85, 0.92, 0.28), matArch);
-      tvScreen.position.set(0, 3.6, -13.38);
-      scene.add(tvScreen);
-      const tvBar = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.18, 0.3), matWhite);
-      tvBar.position.set(0, 3.72, -13.36);
-      scene.add(tvBar);
+      const potGeo = new THREE.CylinderGeometry(0.32, 0.24, 0.55, 16);
+      const bushGeo = new THREE.SphereGeometry(0.55, 16, 12);
+      const plantSpots = [
+        [-4.2, 4.4],
+        [4.8, 3.2],
+        [4.8, 0.2],
+        [4.8, -2.8],
+        [4.8, -5.8],
+        [4.8, -8.8]
+      ];
+      for (let i = 0; i < plantSpots.length; i++) {
+        const px = plantSpots[i][0];
+        const pz = plantSpots[i][1];
+        const pot = WiiToon.addWithOutline(scene, potGeo, matPot, 1.06);
+        pot.position.set(px, 0.28, pz);
+        const bush = WiiToon.addWithOutline(scene, bushGeo, matLeaf, 1.06);
+        bush.position.set(px, 0.95, pz);
+      }
 
-      const rack = WiiToon.addWithOutline(scene, new THREE.CapsuleGeometry(0.16, 1.6, 8, 14), matGutter, 1.06);
+      const sofaGeo = new THREE.CapsuleGeometry(0.42, 2.2, 8, 16);
+      const sofaA = WiiToon.addWithOutline(scene, sofaGeo, matSeat, 1.04);
+      sofaA.rotation.x = Math.PI * 0.5;
+      sofaA.position.set(-5.8, 0.44, 0.5);
+      const sofaB = WiiToon.addWithOutline(scene, sofaGeo, matSeat, 1.04);
+      sofaB.rotation.x = Math.PI * 0.5;
+      sofaB.position.set(-5.8, 0.44, -4.5);
+
+      const miiSpectator = WiiToon.createMii(0x334155, false);
+      miiSpectator.position.set(3.9, 0, -1.5);
+      miiSpectator.rotation.y = -0.6;
+      scene.add(miiSpectator);
+
+      const rack = WiiToon.addWithOutline(scene, new THREE.CapsuleGeometry(0.16, 1.6, 8, 14), matDark, 1.06);
       rack.rotation.x = Math.PI * 0.5;
       rack.position.set(-2.35, 0.32, 4.1);
       const spareA = WiiToon.addWithOutline(scene, new THREE.SphereGeometry(0.32, 20, 16), matRed, 1.06);
       spareA.position.set(-2.35, 0.66, 3.6);
       const spareB = WiiToon.addWithOutline(scene, new THREE.SphereGeometry(0.32, 20, 16), matGold, 1.06);
       spareB.position.set(-2.35, 0.66, 4.4);
-
-      const benchGeo = new THREE.CapsuleGeometry(0.35, 1.8, 8, 14);
-      const benchL = WiiToon.addWithOutline(scene, benchGeo, matSeat, 1.05);
-      benchL.rotation.z = Math.PI * 0.5;
-      benchL.position.set(-4.3, 0.38, 4.2);
-      const benchR = WiiToon.addWithOutline(scene, benchGeo, matSeat, 1.05);
-      benchR.rotation.z = Math.PI * 0.5;
-      benchR.position.set(4.3, 0.38, 4.2);
 
       const aimGuide = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.4, 12), matNeon);
       aimGuide.rotation.x = Math.PI * 0.5;

@@ -101,9 +101,11 @@
       camera.position.set(0, 3.4, 8.6);
       camera.lookAt(0, 1.5, -2.5);
 
-      const matGrass = WiiToon.toonMat(0x58C952);
-      const matDojo = WiiToon.toonMat(0xE6C79C);
+      const matGrass = WiiToon.toonMat(0x52B788);
+      const matDojo = WiiToon.toonMat(0xCBD5E1);
       const matWhite = WiiToon.toonMat(0xFFFFFF);
+      const matMountain = WiiToon.toonMat(0x64748B);
+      const matMountainDark = WiiToon.toonMat(0x475569);
       const matBlack = WiiToon.toonMat(0x1E293B);
       const matGold = WiiToon.toonMat(0xFFD23F);
       const matSteel = WiiToon.toonMat(0xEEF3F8);
@@ -124,41 +126,53 @@
       lawn.rotation.x = -Math.PI * 0.5;
       scene.add(lawn);
 
-      const ring = WiiToon.addWithOutline(scene, new THREE.CylinderGeometry(5.6, 5.8, 0.08, 32), matDojo, 1.02);
-      ring.position.set(0, 0.02, -2.5);
-      const trim = new THREE.Mesh(new THREE.TorusGeometry(5.65, 0.08, 12, 32), matWhite);
+      const ring = WiiToon.addWithOutline(scene, new THREE.CylinderGeometry(5.8, 6.2, 0.28, 32), matDojo, 1.02);
+      ring.position.set(0, 0.12, -2.5);
+      const trim = new THREE.Mesh(new THREE.TorusGeometry(5.85, 0.09, 12, 32), matWhite);
       trim.rotation.x = Math.PI * 0.5;
-      trim.position.set(0, 0.06, -2.5);
+      trim.position.set(0, 0.26, -2.5);
       scene.add(trim);
 
       const toriiMat = WiiToon.toonMat(0xEF4444);
       const pillarGeo = new THREE.CapsuleGeometry(0.28, 4.4, 8, 16);
       const toriiL = WiiToon.addWithOutline(scene, pillarGeo, toriiMat, 1.05);
-      toriiL.position.set(-3.4, 2.2, -13.5);
+      toriiL.position.set(-3.4, 2.2, -11.5);
       const toriiR = WiiToon.addWithOutline(scene, pillarGeo, toriiMat, 1.05);
-      toriiR.position.set(3.4, 2.2, -13.5);
+      toriiR.position.set(3.4, 2.2, -11.5);
       const beamTop = WiiToon.addWithOutline(scene, new THREE.CapsuleGeometry(0.26, 8.6, 8, 16), toriiMat, 1.04);
       beamTop.rotation.z = Math.PI * 0.5;
-      beamTop.position.set(0, 4.55, -13.5);
+      beamTop.position.set(0, 4.55, -11.5);
       const beamMid = WiiToon.addWithOutline(scene, new THREE.CapsuleGeometry(0.18, 7.2, 8, 16), toriiMat, 1.04);
       beamMid.rotation.z = Math.PI * 0.5;
-      beamMid.position.set(0, 3.65, -13.5);
+      beamMid.position.set(0, 3.65, -11.5);
 
-      const stalkGeo = new THREE.CylinderGeometry(0.22, 0.26, 6.5, 16);
-      const stalkPositions = [-11, -9.2, -7.6, 7.6, 9.2, 11];
-      for (let i = 0; i < stalkPositions.length; i++) {
-        const sx = stalkPositions[i];
-        const sz = -11 - (i % 3) * 2.5;
-        const stalk = WiiToon.addWithOutline(scene, stalkGeo, matBamboo, 1.05);
-        stalk.position.set(sx, 3.25, sz);
-        const sh = WiiToon.createBlobShadow(0.9);
-        sh.position.set(sx, 0.03, sz);
-        scene.add(sh);
+      const mtnData = [
+        [-18, -28, 10, 14, true],
+        [-7, -34, 12, 18, false],
+        [6, -32, 11, 16, true],
+        [19, -27, 10, 13, false],
+        [-24, -18, 7, 10, true],
+        [24, -18, 7, 10, false]
+      ];
+      for (let i = 0; i < mtnData.length; i++) {
+        const md = mtnData[i];
+        const mGeo = new THREE.ConeGeometry(md[2], md[3], 24);
+        const mMesh = WiiToon.addWithOutline(scene, mGeo, md[4] ? matMountain : matMountainDark, 1.02);
+        mMesh.position.set(md[0], md[3] * 0.5 - 0.2, md[1]);
+        const cap = new THREE.Mesh(new THREE.ConeGeometry(md[2] * 0.34, md[3] * 0.34, 24), matWhite);
+        cap.position.set(md[0], md[3] * 0.83 - 0.2, md[1]);
+        scene.add(cap);
       }
 
-      const miiCoach = WiiToon.createMii(0xFF9F1C, false);
-      miiCoach.position.set(0, 0, -7.8);
-      scene.add(miiCoach);
+      const cloudGeo = new THREE.SphereGeometry(1.4, 16, 12);
+      const cloudSpots = [[-11, 8.5, -20], [10, 9.2, -22], [0, 10.5, -26]];
+      for (let i = 0; i < cloudSpots.length; i++) {
+        const cs = cloudSpots[i];
+        const cA = new THREE.Mesh(cloudGeo, matWhite);
+        cA.scale.set(1.6, 0.75, 0.9);
+        cA.position.set(cs[0], cs[1], cs[2]);
+        scene.add(cA);
+      }
 
       const katana = new THREE.Group();
       const hilt = WiiToon.addWithOutline(katana, new THREE.CapsuleGeometry(0.06, 0.36, 8, 16), matBlack, 1.1);
@@ -429,9 +443,6 @@
         katana.position.set(state.toolX, state.toolY, 3.8);
         katana.rotation.set(-0.25 + (state.tiltBeta / 40) * 0.55 + (isSwinging ? -0.65 : 0), -(state.tiltGamma / 45) * 0.45, -(state.tiltGamma / 45) * 0.85);
         arc.visible = isSwinging;
-
-        miiCoach.position.x = Math.sin(now * 0.0018) * 1.2;
-        miiCoach.userData.prop.rotation.z = Math.sin(now * 0.004) * 0.35;
 
         state.spawnTimer -= dt;
         if (state.spawnTimer <= 0) {

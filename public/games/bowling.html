@@ -129,6 +129,13 @@
       const lane = WiiToon.addWithOutline(scene, new THREE.BoxGeometry(3.4, 0.08, 20), matWood, 1.01);
       lane.position.set(0, 0.04, -5);
 
+      const plankGeo = new THREE.BoxGeometry(0.03, 0.09, 19.8);
+      for (let px = -1.2; px <= 1.2; px += 0.6) {
+        const plank = new THREE.Mesh(plankGeo, matSideLane);
+        plank.position.set(px, 0.042, -5);
+        scene.add(plank);
+      }
+
       const gutterGeo = new THREE.BoxGeometry(0.45, 0.06, 20);
       const gutterL = new THREE.Mesh(gutterGeo, matGutter);
       gutterL.position.set(-1.95, 0.02, -5);

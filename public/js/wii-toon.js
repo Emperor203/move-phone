@@ -37,7 +37,7 @@
 
   function createSetup(canvas) {
     const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: false, powerPreference: 'low-power' });
-    renderer.setPixelRatio(1);
+    renderer.setPixelRatio(Math.min(global.devicePixelRatio || 1, 1.5));
     renderer.setSize(global.innerWidth, global.innerHeight);
     renderer.shadowMap.enabled = false;
 

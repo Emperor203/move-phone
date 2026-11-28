@@ -120,9 +120,28 @@
       lineR.position.set(4.9, 0.02, -3);
       scene.add(lineR);
 
-      const net = WiiToon.addWithOutline(scene, new THREE.CapsuleGeometry(0.06, 9.8, 6, 16), matNet, 1.04);
-      net.rotation.z = Math.PI * 0.5;
-      net.position.set(0, 0.65, -3);
+      const netTape = WiiToon.addWithOutline(scene, new THREE.CapsuleGeometry(0.06, 10.0, 6, 16), matWhite, 1.04);
+      netTape.rotation.z = Math.PI * 0.5;
+      netTape.position.set(0, 0.95, -3);
+
+      const postGeo = new THREE.CylinderGeometry(0.09, 0.09, 1.05, 16);
+      const postL = WiiToon.addWithOutline(scene, postGeo, matBlack, 1.06);
+      postL.position.set(-5.05, 0.52, -3);
+      const postR = WiiToon.addWithOutline(scene, postGeo, matBlack, 1.06);
+      postR.position.set(5.05, 0.52, -3);
+
+      const netMeshH = new THREE.BoxGeometry(10.0, 0.03, 0.03);
+      for (let row = 0; row < 4; row++) {
+        const bar = new THREE.Mesh(netMeshH, matNet);
+        bar.position.set(0, 0.22 + row * 0.2, -3);
+        scene.add(bar);
+      }
+      const netMeshV = new THREE.BoxGeometry(0.03, 0.85, 0.03);
+      for (let col = -4.6; col <= 4.6; col += 0.45) {
+        const vBar = new THREE.Mesh(netMeshV, matNet);
+        vBar.position.set(col, 0.52, -3);
+        scene.add(vBar);
+      }
 
       const matStand = WiiToon.toonMat(0xE2E8F0);
       const matBanner = WiiToon.toonMat(0xFF9F1C);
@@ -308,24 +327,26 @@
           state.bvy = -state.bvy * 0.75;
         }
 
-        const botTargetX = clamp(state.bx, -3.5, 3.5);
-        miiBot.position.x += (botTargetX - miiBot.position.x) * (1 - Math.exp(-5 * dt));
+        const botTargetX = clamp(state.bx, -4.0, 4.0);
+        const botMaxStep = 4.6 * dt;
+        const botDiff = botTargetX - miiBot.position.x;
+        miiBot.position.x += clamp(botDiff, -botMaxStep, botMaxStep);
         miiBot.userData.prop.rotation.z = Math.sin(now * 0.005) * 0.25;
 
-        if (state.bvz > 0 && isSwinging && Math.hypot(state.bx - state.toolX, state.by - (state.toolY + 0.45), (state.bz - 3.8) * 0.45) < 1.55) {
+        if (state.bvz > 0 && isSwinging && Math.hypot(state.bx - state.toolX, state.by - (state.toolY + 0.45), (state.bz - 3.8) * 0.42) < 1.85) {
           state.rally += 1;
-          const speedBoost = 10.2 + Math.min(state.rally * 0.45, 5);
+          const speedBoost = 11.2 + Math.min(state.rally * 0.55, 6);
           state.bvz = -speedBoost;
-          state.bvy = 5.8;
-          state.bvx = clamp((state.bx - state.toolX) * 2.2 + (Math.random() - 0.5) * 2.4, -4.2, 4.2);
+          state.bvy = 5.6;
+          state.bvx = clamp((state.bx - state.toolX) * 2.8 + (state.tiltGamma / 35) * 2.6, -4.8, 4.8);
           client.sendHit();
         }
 
         if (state.bvz < 0 && state.bz <= -8.6) {
-          if (Math.abs(state.bx - miiBot.position.x) < 1.55) {
-            state.bvz = 9.5 + Math.min(state.rally * 0.4, 4.5);
+          if (Math.abs(state.bx - miiBot.position.x) < 1.35) {
+            state.bvz = 9.8 + Math.min(state.rally * 0.45, 5.0);
             state.bvy = 6.0;
-            state.bvx = ((Math.random() - 0.5) * 5.2 - state.bx) * 0.68;
+            state.bvx = ((Math.random() - 0.5) * 5.6 - state.bx) * 0.68;
           } else {
             state.pScore += 1;
             if (state.pScore >= 5) { endGame(true); return; }

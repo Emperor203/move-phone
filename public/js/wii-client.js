@@ -44,7 +44,10 @@
 
       const now = performance.now();
 
-      if (msg.type === 'sensor_frame') {
+      if (msg.type === 'ping') {
+        lastSensorAt = now;
+        notifyStatus(true);
+      } else if (msg.type === 'sensor_frame') {
         lastSensorAt = now;
         notifyStatus(true);
         if (typeof opts.onSensor === 'function') {
@@ -150,10 +153,10 @@
     initPeer();
 
     setInterval(function () {
-      if (connected && performance.now() - lastSensorAt > 4500 && !(peerConn && peerConn.open)) {
+      if (connected && performance.now() - lastSensorAt > 10000 && !(peerConn && peerConn.open)) {
         notifyStatus(false);
       }
-    }, 1500);
+    }, 2000);
 
     return {
       getPin: function () {

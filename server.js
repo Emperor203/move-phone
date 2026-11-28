@@ -67,7 +67,10 @@ wss.on('connection', (ws) => {
       ws.role = 'host';
       ws.pin = pin;
       const existing = rooms.get(pin);
-      rooms.set(pin, { host: ws, controller: existing ? existing.controller : null });
+      if (existing && existing.cleanupTimer) {
+        clearTimeout(existing.cleanupTimer);
+      }
+      rooms.set(pin, { host: ws, controller: existing ? existing.controller : null, cleanupTimer: null });
       if (existing && existing.controller && existing.controller.readyState === 1) {
         sendJson(ws, { type: 'controller_status', connected: true });
       }
@@ -116,10 +119,17 @@ wss.on('connection', (ws) => {
       room.controller = null;
       sendJson(room.host, { type: 'controller_status', connected: false });
     } else if (ws.role === 'host' && room.host === ws) {
-      if (room.controller) {
-        sendJson(room.controller, { type: 'error', message: 'Игра на ноутбуке закрыта' });
-      }
-      rooms.delete(ws.pin);
+      room.host = null;
+      const pin = ws.pin;
+      room.cleanupTimer = setTimeout(() => {
+        const current = rooms.get(pin);
+        if (current && !current.host) {
+          if (current.controller) {
+            sendJson(current.controller, { type: 'error', message: 'Игра на ноутбуке закрыта' });
+          }
+          rooms.delete(pin);
+        }
+      }, 10000);
     }
   });
 });

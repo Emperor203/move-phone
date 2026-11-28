@@ -306,11 +306,32 @@
       let peer = null;
       let peerConn = null;
       let connectedPin = null;
+      let targetPin = null;
+      let reconnectTimer = null;
       let gamma = 0;
       let beta = 20;
       let swing = 0;
       let bHeld = false;
       let sensorsActive = false;
+
+      function requestWakeLock() {
+        if (navigator.wakeLock && navigator.wakeLock.request) {
+          navigator.wakeLock.request('screen').catch(function () {});
+        }
+      }
+
+      function scheduleReconnect() {
+        if (!targetPin || reconnectTimer) {
+          return;
+        }
+        setStatus('ПЕРЕПОДКЛЮЧЕНИЕ...', '');
+        reconnectTimer = setTimeout(function () {
+          reconnectTimer = null;
+          if (targetPin && !connectedPin) {
+            connect(targetPin);
+          }
+        }, 1500);
+      }
 
       function setStatus(text, cls) {
         statusLine.textContent = text;
@@ -335,6 +356,12 @@
 
       function onJoined(pin) {
         connectedPin = pin;
+        targetPin = pin;
+        if (reconnectTimer) {
+          clearTimeout(reconnectTimer);
+          reconnectTimer = null;
+        }
+        requestWakeLock();
         setStatus('ПОДКЛЮЧЕНО · PIN ' + pin, 'ok');
       }
 
@@ -397,25 +424,28 @@
       function connectPeer(pin) {
         if (typeof Peer === 'undefined') {
           setStatus('СЕРВЕР НЕДОСТУПЕН', 'err');
+          scheduleReconnect();
           return;
         }
         if (peer) { peer.destroy(); }
         peer = new Peer();
         peer.on('open', function () {
-          peerConn = peer.connect('move-phone-' + pin, { reliable: false });
+          peerConn = peer.connect('move-phone-' + pin, { reliable: true });
           peerConn.on('open', function () { onJoined(pin); });
           peerConn.on('data', handleMsg);
           peerConn.on('close', function () {
             connectedPin = null;
-            setStatus('ОТКЛЮЧЕНО', 'err');
+            scheduleReconnect();
           });
         });
         peer.on('error', function () {
-          setStatus('КОМНАТА НЕ НАЙДЕНА', 'err');
+          connectedPin = null;
+          scheduleReconnect();
         });
       }
 
       function connect(pin) {
+        targetPin = pin;
         if (ws) { ws.close(); }
         const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
         let triedPeer = false;
@@ -446,10 +476,16 @@
           }
           if (connectedPin && !(peerConn && peerConn.open)) {
             connectedPin = null;
-            setStatus('ОТКЛЮЧЕНО', 'err');
+            scheduleReconnect();
           }
         });
       }
+
+      setInterval(function () {
+        if (connectedPin) {
+          sendObj({ type: 'ping' });
+        }
+      }, 1500);
 
       sensorsBtn.addEventListener('click', enableSensors);
 

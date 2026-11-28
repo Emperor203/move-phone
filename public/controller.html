@@ -308,6 +308,7 @@
       let connectedPin = null;
       let targetPin = null;
       let reconnectTimer = null;
+      let alpha = 0;
       let gamma = 0;
       let beta = 20;
       let swing = 0;
@@ -396,6 +397,7 @@
         sensorsBtn.classList.add('active-btn');
 
         window.addEventListener('deviceorientation', function (e) {
+          if (typeof e.alpha === 'number') { alpha = e.alpha; }
           if (typeof e.gamma === 'number') { gamma = e.gamma; }
           if (typeof e.beta === 'number') { beta = e.beta; }
         });
@@ -411,6 +413,7 @@
           if (connectedPin) {
             sendObj({
               type: 'sensor_frame',
+              alpha: alpha,
               gamma: gamma,
               beta: beta,
               swing: swing,

@@ -178,13 +178,16 @@
         bx: 0, by: 0.46, bz: 4.2,
         bvx: 0, bvz: 0,
         settleTimer: 0,
-        rawGamma: 0,
-        zeroGamma: 0,
+        rawAlpha: 0,
+        zeroAlpha: 0,
+        calibratedOnce: false,
         lastMouseX: window.innerWidth * 0.5,
         lastMouseTime: performance.now()
       };
 
       function clamp(v, min, max) { return v < min ? min : (v > max ? max : v); }
+      function angleDiff(a, b) { return ((a - b + 540) % 360) - 180; }
+      function calibrate() { state.zeroAlpha = state.rawAlpha; }
 
       function resetPins() {
         for (let i = 0; i < pins.length; i++) {
@@ -232,10 +235,11 @@
           statusText.textContent = online ? 'ПУЛЬТ ПОДКЛЮЧЕН' : 'МЫШЬ';
         },
         onSensor: function (frame) {
-          if (typeof frame.gamma === 'number') { state.rawGamma = frame.gamma; }
-          const rg = clamp(state.rawGamma - state.zeroGamma, -38, 38);
+          if (typeof frame.alpha === 'number') { state.rawAlpha = frame.alpha; }
+          if (!state.calibratedOnce) { state.calibratedOnce = true; calibrate(); }
+          const da = clamp(-angleDiff(state.rawAlpha, state.zeroAlpha), -32, 32);
           if (!state.ballInFlight) {
-            state.aimX = (rg / 38) * 1.45;
+            state.aimX = (da / 32) * 1.45;
           }
           if (state.bHeld && typeof frame.swing === 'number' && frame.swing > state.peakSwing) {
             state.peakSwing = frame.swing;
@@ -252,7 +256,7 @@
             return;
           }
           if (btn === 'CALIBRATE' && btnState === 'down') {
-            state.zeroGamma = state.rawGamma;
+            calibrate();
             return;
           }
           if (btn === 'A' && btnState === 'down' && !state.playing) {
@@ -276,7 +280,7 @@
       pinVal.textContent = client.getPin();
       homeBtn.addEventListener('click', function () { client.navigateTo('../index.html'); });
       menuBtn.addEventListener('click', function () { client.navigateTo('../index.html'); });
-      calBtn.addEventListener('click', function () { state.zeroGamma = state.rawGamma; });
+      calBtn.addEventListener('click', calibrate);
       startBtn.addEventListener('click', startGame);
 
       window.addEventListener('mousemove', function (e) {

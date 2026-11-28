@@ -308,10 +308,25 @@
 
       let ptrX = window.innerWidth * 0.5;
       let ptrY = window.innerHeight * 0.5;
+      let targetPtrX = ptrX;
+      let targetPtrY = ptrY;
+      let rawAlpha = 0;
       let rawGamma = 0;
       let rawBeta = 20;
+      let zeroAlpha = 0;
       let zeroGamma = 0;
       let zeroBeta = 20;
+      let calibratedOnce = false;
+
+      function angleDiff(a, b) {
+        return ((a - b + 540) % 360) - 180;
+      }
+
+      function calibrate() {
+        zeroAlpha = rawAlpha;
+        zeroGamma = rawGamma;
+        zeroBeta = rawBeta;
+      }
 
       const DAYS = ['ВОСКРЕСЕНЬЕ', 'ПОНЕДЕЛЬНИК', 'ВТОРНИК', 'СРЕДА', 'ЧЕТВЕРГ', 'ПЯТНИЦА', 'СУББОТА'];
       const MONTHS = ['ЯНВ.', 'ФЕВ.', 'МАР.', 'АПР.', 'МАЯ', 'ИЮН.', 'ИЮЛ.', 'АВГ.', 'СЕН.', 'ОКТ.', 'НОЯБ.', 'ДЕК.'];
@@ -352,19 +367,25 @@
           statusDot.classList.toggle('online', online);
         },
         onSensor: function (frame) {
+          if (typeof frame.alpha === 'number') { rawAlpha = frame.alpha; }
           if (typeof frame.gamma === 'number') { rawGamma = frame.gamma; }
           if (typeof frame.beta === 'number') { rawBeta = frame.beta; }
-          const rg = clamp(rawGamma - zeroGamma, -42, 42);
-          const rb = clamp(rawBeta - zeroBeta, -35, 35);
-          ptrX = ((rg + 42) / 84) * window.innerWidth;
-          ptrY = ((rb + 35) / 70) * window.innerHeight;
+          if (!calibratedOnce) {
+            calibratedOnce = true;
+            calibrate();
+          }
+          const da = clamp(-angleDiff(rawAlpha, zeroAlpha), -35, 35);
+          const db = clamp(rawBeta - zeroBeta, -28, 28);
+          targetPtrX = ((da + 35) / 70) * window.innerWidth;
+          targetPtrY = ((28 - db) / 56) * window.innerHeight;
+          ptrX += (targetPtrX - ptrX) * 0.35;
+          ptrY += (targetPtrY - ptrY) * 0.35;
           updatePointer();
         },
         onButton: function (btn, btnState) {
           if (btnState === 'up') { return; }
           if (btn === 'CALIBRATE') {
-            zeroGamma = rawGamma;
-            zeroBeta = rawBeta;
+            calibrate();
             return;
           }
           if (btn === 'dpad_left' || btn === 'dpad_right' || btn === 'dpad_up' || btn === 'dpad_down') {
@@ -387,7 +408,7 @@
       });
 
       pinText.textContent = client.getPin();
-      calBtn.addEventListener('click', function () { zeroGamma = rawGamma; zeroBeta = rawBeta; });
+      calBtn.addEventListener('click', calibrate);
       joyBtn.addEventListener('click', function () { client.navigateTo('controller.html'); });
 
       for (let i = 0; i < tiles.length; i++) {

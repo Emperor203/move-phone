@@ -163,8 +163,9 @@
         targetX: 0, targetY: 1.5,
         tiltGamma: 0, tiltBeta: 0,
         swingUntil: 0,
-        rawGamma: 0, rawBeta: 20,
-        zeroGamma: 0, zeroBeta: 20,
+        rawAlpha: 0, rawGamma: 0, rawBeta: 20,
+        zeroAlpha: 0, zeroGamma: 0, zeroBeta: 20,
+        calibratedOnce: false,
         lastMouseX: window.innerWidth * 0.5,
         lastMouseY: window.innerHeight * 0.5,
         lastMouseTime: performance.now(),
@@ -172,6 +173,8 @@
       };
 
       function clamp(v, min, max) { return v < min ? min : (v > max ? max : v); }
+      function angleDiff(a, b) { return ((a - b + 540) % 360) - 180; }
+      function calibrate() { state.zeroAlpha = state.rawAlpha; state.zeroGamma = state.rawGamma; state.zeroBeta = state.rawBeta; }
 
       const client = WiiClient.create({
         onStatus: function (online) {
@@ -179,14 +182,17 @@
           statusText.textContent = online ? 'ПУЛЬТ ПОДКЛЮЧЕН' : 'МЫШЬ';
         },
         onSensor: function (frame) {
+          if (typeof frame.alpha === 'number') { state.rawAlpha = frame.alpha; }
           if (typeof frame.gamma === 'number') { state.rawGamma = frame.gamma; }
           if (typeof frame.beta === 'number') { state.rawBeta = frame.beta; }
-          const rg = clamp(state.rawGamma - state.zeroGamma, -42, 42);
-          const rb = clamp(state.rawBeta - state.zeroBeta, -35, 35);
-          state.tiltGamma = rg;
-          state.tiltBeta = rb;
-          state.targetX = (rg / 42) * 3.8;
-          state.targetY = 1.6 - (rb / 35) * 1.2;
+          if (!state.calibratedOnce) { state.calibratedOnce = true; calibrate(); }
+          const da = clamp(-angleDiff(state.rawAlpha, state.zeroAlpha), -35, 35);
+          const db = clamp(state.rawBeta - state.zeroBeta, -28, 28);
+          const dg = clamp(state.rawGamma - state.zeroGamma, -55, 55);
+          state.tiltGamma = dg;
+          state.tiltBeta = db;
+          state.targetX = (da / 35) * 3.8;
+          state.targetY = 1.6 + (db / 28) * 1.2;
           if (typeof frame.swing === 'number' && frame.swing >= 11) {
             state.swingUntil = performance.now() + 260;
           }
@@ -195,7 +201,7 @@
         onButton: function (btn, btnState) {
           if (btnState === 'up') { return; }
           if (btn === 'HOME') { client.navigateTo('../index.html'); }
-          else if (btn === 'CALIBRATE') { state.zeroGamma = state.rawGamma; state.zeroBeta = state.rawBeta; }
+          else if (btn === 'CALIBRATE') { calibrate(); }
           else if (btn === 'A' && !state.playing) { startGame(); }
         }
       });
@@ -203,7 +209,7 @@
       pinVal.textContent = client.getPin();
       homeBtn.addEventListener('click', function () { client.navigateTo('../index.html'); });
       menuBtn.addEventListener('click', function () { client.navigateTo('../index.html'); });
-      calBtn.addEventListener('click', function () { state.zeroGamma = state.rawGamma; state.zeroBeta = state.rawBeta; });
+      calBtn.addEventListener('click', calibrate);
       startBtn.addEventListener('click', startGame);
 
       window.addEventListener('mousemove', function (e) {
